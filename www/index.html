@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0f1115">
+<title>Muscu</title>
+<style>
+:root{
+  --bg:#0f1115;--card:#1a1d24;--card2:#232731;--line:#2c313c;--fg:#e8ecf2;--mut:#8b93a3;
+  --acc:#ff7a1a;--acc2:#ffb27a;--ok:#2ecc71;--bad:#ff4d4f;--ss:#7c5cff;
+  --st:max(env(safe-area-inset-top),var(--safe-area-inset-top,0px));
+  --sb:max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px));
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+body{padding-top:var(--st);padding-bottom:calc(68px + var(--sb));min-height:100vh}
+body.full{padding-bottom:var(--sb)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+h1,h2,h3{margin:0}
+header#top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+header#top h1{font-size:24px;font-weight:800}
+#profBadge{font-size:13px;color:var(--mut);background:var(--card);padding:6px 10px;border-radius:20px}
+main{padding:8px 16px 20px}
+nav#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#14171d;border-top:1px solid var(--line);padding-bottom:var(--sb);z-index:20}
+nav#nav button{flex:1;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut)}
+nav#nav button .i{font-size:21px;line-height:1}
+nav#nav button.on{color:var(--acc)}
+body.full nav#nav,body.full header#top{display:none}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:3px 8px;border-radius:20px;background:var(--card2);color:var(--acc2);margin:2px 4px 2px 0}
+.tag.ss{background:#2a2350;color:#b9a8ff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:12px;background:var(--card2);font-weight:600}
+.btn.pri{background:var(--acc);color:#1b0f05}
+.btn.ok{background:var(--ok);color:#06210f}
+.btn.bad{background:transparent;color:var(--bad);border:1px solid #4a2326}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.block{width:100%}
+.btn.big{padding:18px;font-size:19px;border-radius:16px}
+.btn:active{transform:scale(.98)}
+.iconbtn{width:38px;height:38px;border-radius:10px;background:var(--card2);display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:18px 0 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:10px 0}
+.chip{white-space:nowrap;padding:7px 12px;border-radius:20px;background:var(--card);color:var(--mut);font-size:14px}
+.chip.on{background:var(--acc);color:#1b0f05;font-weight:600}
+.exrow{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;background:var(--card);margin-bottom:8px;width:100%;text-align:left}
+.exrow .th{width:54px;height:54px;flex:none;background:var(--bg);border-radius:10px}
+.exrow .nm{font-weight:600}
+.fig{width:100%;height:100%;display:block}
+.fig line,.fig polyline{stroke-linecap:round;stroke-linejoin:round;fill:none}
+.fig .bd{stroke:var(--fg);stroke-width:7}
+.fig .bf{stroke:#5d6574;stroke-width:7}
+.fig .head{fill:var(--fg)}
+.fig .pr{fill:var(--acc)}
+.fig .hub{fill:var(--bg)}
+.fig .eq{fill:#3a404c}
+.fig .eqs{stroke:#3a404c}
+.fig .eqo{fill:none;stroke:#3a404c;stroke-width:4}
+.fig .cb{stroke:#9aa3b2;stroke-width:1.5}
+.fig .rope{stroke:var(--acc);stroke-width:2.5;fill:none}
+.fig .fl{stroke:#2a2f39;stroke-width:3}
+.animbox{background:var(--bg);border-radius:14px;aspect-ratio:1/1;max-height:260px;margin:0 auto 10px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+#modal.hidden{display:none}
+#sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + var(--sb))}
+#sheet h2{font-size:21px;margin-bottom:6px}
+#sheet ol,#sheet ul{padding-left:20px;margin:6px 0 12px}
+#sheet li{margin-bottom:6px;line-height:1.35}
+.grab{width:40px;height:5px;background:var(--line);border-radius:4px;margin:0 auto 12px}
+#toast{position:fixed;left:50%;bottom:calc(84px + var(--sb));transform:translateX(-50%);background:#2b303b;color:var(--fg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+/* éditeur */
+.vhead{display:flex;align-items:center;gap:10px;padding:12px 16px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.vhead h2{font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item{background:var(--card);border-radius:14px;padding:12px;margin-bottom:4px;border-left:4px solid transparent}
+.item.inss{border-left-color:var(--ss)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.grid4 label,.lbl{font-size:11px;color:var(--mut);display:block;margin-bottom:3px}
+.grid4 input{padding:9px 6px;text-align:center}
+.link{display:flex;align-items:center;gap:8px;margin:2px 0 10px 8px;font-size:13px;color:var(--mut)}
+.link input{width:20px;height:20px;accent-color:var(--ss)}
+.link.on{color:#b9a8ff}
+/* séance */
+.wk{padding:0 16px 20px}
+.prog{height:6px;background:var(--card2);border-radius:6px;overflow:hidden;margin:4px 0 14px}
+.prog i{display:block;height:100%;background:var(--acc)}
+.big{font-size:26px;font-weight:800;line-height:1.15}
+.huge{font-size:76px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+.ring{width:230px;height:230px;margin:10px auto;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.inp2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.inp2 input{font-size:22px;text-align:center;padding:12px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat b{display:block;font-size:22px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.banner{background:linear-gradient(90deg,#3a1d07,#1a1d24);border:1px solid #5a2e0c}
+</style>
+</head>
+<body>
+<header id="top"><h1 id="title">Muscu</h1><button id="profBadge" data-a="tab" data-t="profil"></button></header>
+<main id="main"></main>
+<nav id="nav">
+  <button data-a="tab" data-t="home"><span class="i">🏋️</span>Programmes</button>
+  <button data-a="tab" data-t="exos"><span class="i">📖</span>Exercices</button>
+  <button data-a="tab" data-t="prog"><span class="i">📈</span>Progrès</button>
+  <button data-a="tab" data-t="histo"><span class="i">🗓️</span>Historique</button>
+  <button data-a="tab" data-t="profil"><span class="i">👤</span>Profil</button>
+</nav>
+<div id="modal" class="hidden"><div id="sheet"></div></div>
+<div id="toast"></div>
+<input type="file" id="fileIn" accept="application/json,.json" style="display:none">
+
+<script>
+'use strict';
+const APP_VERSION = '1.0.0';
+
+/* ================= OUTILS ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('⚠️ Impossible d\'enregistrer (mémoire pleine ?)'); return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms); }
+const fmtTime = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), r = s % 60; return m + ':' + String(r).padStart(2, '0'); };
+const fmtDur = s => { const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0'); };
+const fmtDate = ts => new Date(ts).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(n) ? 0 : n; };
+function parseSecs(reps) {
+  const s = String(reps || '').toLowerCase();
+  let m = s.match(/(\d+(?:[.,]\d+)?)\s*(min|mn)/); if (m) return Math.round(num(m[1]) * 60);
+  m = s.match(/(\d+)\s*(s|sec|secondes?)\b/); if (m) return +m[1];
+  return 0;
+}
+function getPlugin(name) {
+  const C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null;
+  return (C.Plugins && C.Plugins[name]) || (C.registerPlugin ? C.registerPlugin(name) : null);
+}
+let ac = null;
+function beep(f = 880, d = .18, vol = .3) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d);
+    o.start(); o.stop(ac.currentTime + d);
+  } catch (e) {}
+}
+function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+/* ================= SCHÉMAS ANIMÉS (bonhomme vu de profil) ================= */
+const L = { torso: 52, th: 38, sh: 37, ua: 27, fa: 25 };
+const R = a => a * Math.PI / 180;
+const dv = a => [Math.sin(R(a)), Math.cos(R(a))];      // direction "vers le bas" tournée de a° vers l'avant
+const add = (p, v, s) => [p[0] + v[0] * s, p[1] + v[1] * s];
+function ik(s, t, l1, l2, bend) {
+  const dx = t[0] - s[0], dy = t[1] - s[1];
+  let dd = Math.hypot(dx, dy); dd = Math.min(dd, l1 + l2 - .01); dd = Math.max(dd, Math.abs(l1 - l2) + .01);
+  const a = Math.atan2(dy, dx), c = (l1 * l1 + dd * dd - l2 * l2) / (2 * l1 * dd);
+  const ang = a + bend * Math.acos(Math.max(-1, Math.min(1, c)));
+  return [[s[0] + Math.cos(ang) * l1, s[1] + Math.sin(ang) * l1], [s[0] + Math.cos(a) * dd, s[1] + Math.sin(a) * dd]];
+}
+function normPose(p) {
+  const q = Object.assign({ th1: 0, sh1: 0, t: 0, ua1: 0, fa1: 0, bend: 1 }, p);
+  for (const [k2, k1] of [['th2','th1'],['sh2','sh1'],['ua2','ua1'],['fa2','fa1']]) if (q[k2] === undefined) q[k2] = q[k1];
+  return q;
+}
+function lerpPose(a, b, u) {
+  const o = {};
+  for (const k in a) {
+    const va = a[k], vb = b[k] === undefined ? va : b[k];
+    if (typeof va === 'number') o[k] = va + (vb - va) * u;
+    else if (Array.isArray(va)) o[k] = va.map((x, i) => x + (vb[i] - x) * u);
+    else o[k] = va;
+  }
+  return o;
+}
+function solve(p) {
+  if (p.front) {
+    const hip = p.hip, J = { hip };
+    J.neck = [hip[0], hip[1] - L.torso]; J.head = [hip[0], J.neck[1] - 15];
+    J.hR = [hip[0] + 7, hip[1]]; J.hL = [hip[0] - 7, hip[1]];
+    J.kR = add(J.hR, dv(p.th1), L.th); J.fR = add(J.kR, dv(p.sh1), L.sh);
+    J.kL = add(J.hL, dv(-p.th1), L.th); J.fL = add(J.kL, dv(-p.sh1), L.sh);
+    J.sR = [J.neck[0] + 13, J.neck[1] + 3]; J.sL = [J.neck[0] - 13, J.neck[1] + 3];
+    J.eR = add(J.sR, dv(p.ua1), L.ua); J.wR = add(J.eR, dv(p.fa1), L.fa);
+    J.eL = add(J.sL, dv(-p.ua1), L.ua); J.wL = add(J.eL, dv(-p.fa1), L.fa);
+    J.w1 = J.wR; J.w2 = J.wL; J.f1 = J.fR;
+    return J;
+  }
+  let hip, k1, f1;
+  if (p.foot) { f1 = p.foot; k1 = add(f1, dv(p.sh1), -L.sh); hip = add(k1, dv(p.th1), -L.th); }
+  else { hip = p.hip; k1 = add(hip, dv(p.th1), L.th); f1 = add(k1, dv(p.sh1), L.sh); }
+  const k2 = add(hip, dv(p.th2), L.th), f2 = add(k2, dv(p.sh2), L.sh);
+  const up = [Math.sin(R(p.t)), -Math.cos(R(p.t))];
+  const neck = add(hip, up, L.torso), head = add(neck, up, 15);
+  let e1, w1, e2, w2;
+  if (p.hand) { [e1, w1] = ik(neck, p.hand, L.ua, L.fa, p.bend >= 0 ? 1 : -1); e2 = e1; w2 = w1; }
+  else { e1 = add(neck, dv(p.ua1), L.ua); w1 = add(e1, dv(p.fa1), L.fa); e2 = add(neck, dv(p.ua2), L.ua); w2 = add(e2, dv(p.fa2), L.fa); }
+  return { hip, k1, f1, k2, f2, neck, head, e1, w1, e2, w2 };
+}
+const P = p => p[0].toFixed(1) + ',' + p[1].toFixed(1);
+const PL = (cls, ...pts) => `<polyline class="${cls}" points="${pts.map(P).join(' ')}"/>`;
+const LN = (a, b, w, cls = 'eqs') => `<line class="${cls}" style="stroke-width:${w}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
+const RC = (x, y, w, h) => `<rect class="eq" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`;
+const CB = (a, b) => `<line class="cb" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
+const DB = p => `<g class="pr"><rect x="${(p[0]-11).toFixed(1)}" y="${(p[1]-2.5).toFixed(1)}" width="22" height="5" rx="2"/><rect x="${(p[0]-13).toFixed(1)}" y="${(p[1]-7).toFixed(1)}" width="6" height="14" rx="2"/><rect x="${(p[0]+7).toFixed(1)}" y="${(p[1]-7).toFixed(1)}" width="6" height="14" rx="2"/></g>`;
+const PLATE = (p, r) => `<circle class="pr" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}"/><circle class="hub" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5"/>`;
+const HND = p => `<circle class="pr" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5"/>`;
+function BACK(J, off = 8, ext = 14) {
+  const d = [J.neck[0] - J.hip[0], J.neck[1] - J.hip[1]], l = Math.hypot(d[0], d[1]), u = [d[0] / l, d[1] / l];
+  let n = [-u[1], u[0]]; if (n[1] < 0 || (Math.abs(n[1]) < .2 && n[0] > 0)) n = [-n[0], -n[1]];
+  return LN(add(J.hip, n, off), add(add(J.neck, n, off), u, ext), 8);
+}
+function PLATFORM(J) {
+  const d = [J.f1[0] - J.k1[0], J.f1[1] - J.k1[1]], l = Math.hypot(d[0], d[1]), u = [d[0] / l, d[1] / l], n = [-u[1], u[0]];
+  const c = add(J.f1, u, 6);
+  return LN(add(c, n, 16), add(c, n, -16), 6);
+}
+const F = [100, 185];
+const ANIMS = {
+  squat:   { feet: 1, a: { foot: F, ua1: 90, fa1: 90 }, b: { foot: F, th1: 80, sh1: -30, t: 40, ua1: 90, fa1: 90 } },
+  goblet:  { feet: 1, a: { foot: F, ua1: 15, fa1: 170 }, b: { foot: F, th1: 80, sh1: -30, t: 40, ua1: 45, fa1: 195 }, pr: J => DB(J.w1) },
+  squatbar:{ feet: 1, a: { foot: F, ua1: -40, fa1: 150 }, b: { foot: F, th1: 80, sh1: -30, t: 38, ua1: -15, fa1: 175 }, pr: J => PLATE(add(J.neck, [0, 1], 2), 13) },
+  deadlift:{ feet: 1, a: { foot: F, th1: 75, sh1: -30, t: 65 }, b: { foot: F }, pr: J => PLATE(J.w1, 12) },
+  hinge:   { feet: 1, a: { foot: F }, b: { foot: F, th1: 15, sh1: -5, t: 80 }, pr: J => PLATE(J.w1, 9) },
+  lunge:   { feet: 1, a: { foot: [115, 185] }, b: { foot: [115, 185], th1: 85, sh1: -5, th2: -25, sh2: -85, t: 5 }, pr: J => DB(J.w1) },
+  bench:   { a: { hip: [125, 120], t: -90, th1: 60, sh1: -10, ua1: 175, fa1: 180 }, b: { hip: [125, 120], t: -90, th1: 60, sh1: -10, ua1: 80, fa1: 180 },
+             eq: () => RC(46, 124, 98, 8) + RC(58, 132, 6, 54) + RC(126, 132, 6, 54), pr: J => PLATE(J.w1, 13) },
+  benchinc:{ a: { hip: [118, 126], t: -60, th1: 70, sh1: -5, ua1: 178, fa1: 180 }, b: { hip: [118, 126], t: -60, th1: 70, sh1: -5, ua1: 60, fa1: 180 },
+             eq: J => BACK(J) + RC(96, 131, 44, 7) + RC(115, 138, 6, 48), pr: J => DB(J.w1) },
+  pushup:  { a: { foot: [22, 185], th1: -66, sh1: -66, t: 66, hand: [138, 185] }, b: { foot: [22, 185], th1: -81, sh1: -81, t: 81, hand: [138, 185] } },
+  pulldown:{ a: { hip: [100, 132], t: -8, th1: 90, ua1: 172, fa1: 178 }, b: { hip: [100, 132], t: -8, th1: 90, ua1: -20, fa1: 155 },
+             eq: J => RC(76, 136, 48, 7) + LN([100, 143], [100, 186], 5) + `<circle class="eq" cx="${(J.k1[0]-2).toFixed(1)}" cy="${(J.k1[1]-10).toFixed(1)}" r="5"/>` + CB([J.w1[0], 0], J.w1),
+             pr: J => HND(J.w1) },
+  pullup:  { a: { hip: [104, 133], th1: 10, sh1: -35, hand: [108, 30], bend: 1 }, b: { hip: [104, 104], th1: 15, sh1: -40, hand: [108, 30], bend: 1 },
+             eq: () => LN([108, 30], [182, 30], 4) + LN([182, 30], [182, 186], 6), pr: J => HND(J.w1) },
+  row:     { feet: 1, a: { foot: F, th1: 20, sh1: -8, t: 65 }, b: { foot: F, th1: 20, sh1: -8, t: 65, ua1: -75, fa1: 5 }, pr: J => DB(J.w1) },
+  rowbar:  { feet: 1, a: { foot: F, th1: 25, sh1: -10, t: 60 }, b: { foot: F, th1: 25, sh1: -10, t: 60, ua1: -70, fa1: 5 }, pr: J => PLATE(J.w1, 11) },
+  cablerow:{ a: { hip: [70, 158], t: 15, th1: 85, sh1: 60, ua1: 95, fa1: 95 }, b: { hip: [70, 158], t: -5, th1: 85, sh1: 60, ua1: -75, fa1: 90 },
+             eq: J => RC(44, 163, 52, 7) + RC(186, 60, 8, 126) + PLATFORM(J) + CB([186, 112], J.w1), pr: J => HND(J.w1) },
+  press:   { feet: 1, a: { foot: F, ua1: 15, fa1: 175 }, b: { foot: F, ua1: 180, fa1: 180 }, pr: J => DB(J.w1) },
+  lateral: { front: 1, a: { hip: [100, 110], th1: 4, sh1: 4, ua1: 8, fa1: 8 }, b: { hip: [100, 110], th1: 4, sh1: 4, ua1: 85, fa1: 88 }, pr: J => DB(J.w1) + DB(J.w2) },
+  curl:    { feet: 1, a: { foot: F, ua1: 3, fa1: 3 }, b: { foot: F, ua1: -5, fa1: 160 }, pr: J => DB(J.w1) },
+  pushdown:{ feet: 1, a: { foot: F, t: 8, ua1: -5, fa1: 145 }, b: { foot: F, t: 8, ua1: -5, fa1: 5 },
+             eq: J => RC(150, 0, 10, 188) + CB([150, 12], J.w1), pr: J => HND(J.w1) },
+  overhead:{ feet: 1, a: { foot: F, ua1: 172, fa1: -15 }, b: { foot: F, ua1: 172, fa1: 178 }, pr: J => DB(J.w1) },
+  plank:   { a: { foot: [25, 185], th1: -78, sh1: -78, t: 78, fa1: 90 }, b: { foot: [25, 185], th1: -77, sh1: -77, t: 77, fa1: 90 } },
+  crunch:  { a: { hip: [105, 178], th1: 140, sh1: 20, t: -90, ua1: 95, fa1: 95 }, b: { hip: [105, 178], th1: 140, sh1: 20, t: -55, ua1: 120, fa1: 120 } },
+  legraise:{ a: { hip: [100, 178], t: -90, th1: 88, sh1: 88, ua1: 85, fa1: 85 }, b: { hip: [100, 178], t: -90, th1: 175, sh1: 178, ua1: 85, fa1: 85 } },
+  bridge:  { a: { foot: [135, 185], sh1: 15, th1: 130, t: -95, ua1: 90, fa1: 90 }, b: { foot: [135, 185], sh1: 0, th1: 90, t: -122, ua1: 95, fa1: 95 } },
+  legext:  { a: { hip: [100, 125], t: -5, th1: 90, sh1: 0 }, b: { hip: [100, 125], t: -5, th1: 90, sh1: 85 },
+             eq: J => RC(70, 129, 50, 8) + BACK(J) + RC(92, 137, 6, 49) + `<circle class="eq" cx="${(J.f1[0]+1).toFixed(1)}" cy="${(J.f1[1]-1).toFixed(1)}" r="6"/>` },
+  legcurl: { a: { hip: [100, 125], t: -5, th1: 90, sh1: 85 }, b: { hip: [100, 125], t: -5, th1: 90, sh1: -10 },
+             eq: J => RC(70, 129, 50, 8) + BACK(J) + RC(92, 137, 6, 49) + `<circle class="eq" cx="${(J.f1[0]+1).toFixed(1)}" cy="${(J.f1[1]+1).toFixed(1)}" r="6"/>` },
+  legpress:{ a: { hip: [82, 152], t: -60, th1: 155, sh1: 95 }, b: { hip: [82, 152], t: -60, th1: 115, sh1: 115 },
+             eq: J => BACK(J) + RC(62, 157, 40, 7) + RC(78, 164, 6, 22) + PLATFORM(J) },
+  calf:    { feet: 1, toe: 1, a: { foot: F }, b: { foot: [100, 176] }, pr: J => DB(J.w1) },
+  bike:    { a: { hip: [80, 118], t: 30, th1: 65, sh1: -5, th2: 100, sh2: 35, hand: [136, 100], bend: 1 }, b: { hip: [80, 118], t: 30, th1: 100, sh1: 35, th2: 65, sh2: -5, hand: [136, 100], bend: 1 },
+             eq: J => `<circle class="eqo" cx="125" cy="160" r="20"/>` + LN([80, 126], [100, 165], 5) + LN([100, 165], [138, 104], 5) + LN([70, 186], [160, 186], 5) + RC(66, 120, 26, 6) },
+  rower:   { a: { hip: [95, 165], t: 25, th1: 140, sh1: 32, ua1: 95, fa1: 95 }, b: { hip: [55, 165], t: -20, th1: 92, sh1: 92, ua1: -60, fa1: 95 },
+             eq: J => LN([20, 178], [172, 178], 5) + RC(J.hip[0] - 12, J.hip[1] + 4, 24, 6) + PLATFORM(J) + `<circle class="eqo" cx="180" cy="150" r="12"/>` + CB([170, 150], J.w1), pr: J => HND(J.w1) },
+  run:     { feet: 1, a: { hip: [100, 112], t: 10, th1: 45, sh1: -35, th2: -25, sh2: -10, ua1: -40, fa1: 60, ua2: 40, fa2: 130 },
+             b: { hip: [100, 112], t: 10, th1: -25, sh1: -10, th2: 45, sh2: -35, ua1: 40, fa1: 130, ua2: -40, fa2: 60 } },
+  jacks:   { front: 1, a: { hip: [100, 110], th1: 3, sh1: 3, ua1: 8, fa1: 8 }, b: { hip: [100, 114], th1: 18, sh1: 18, ua1: 165, fa1: 170 } },
+  rope:    { front: 1, a: { hip: [100, 110], th1: 3, sh1: 3, ua1: 25, fa1: 45, rope: 196 }, b: { hip: [100, 100], th1: 3, sh1: 3, ua1: 25, fa1: 45, rope: -12 },
+             pr: (J, p) => { const my = (J.wL[1] + J.wR[1]) / 2, cy = 2 * p.rope - my; return `<path class="rope" d="M${P(J.wL)} Q100,${cy.toFixed(1)} ${P(J.wR)}"/>`; } }
+};
+ANIMS.benchdb = Object.assign({}, ANIMS.bench, { pr: J => DB(J.w1) });
+
+function figSVG(key, u) {
+  const an = ANIMS[key];
+  if (!an) return `<svg viewBox="0 0 200 200" class="fig"><line class="fl" x1="8" y1="188.5" x2="192" y2="188.5"/><text x="100" y="118" text-anchor="middle" font-size="60">💪</text></svg>`;
+  const p = lerpPose(normPose(an.a), normPose(an.b), u); p.front = !!an.front; const J = solve(p);
+  let s = `<svg viewBox="0 0 200 200" class="fig"><line class="fl" x1="8" y1="188.5" x2="192" y2="188.5"/>`;
+  if (an.eq) s += an.eq(J, p);
+  if (p.front) {
+    s += PL('bd', J.hR, J.kR, J.fR) + PL('bd', J.hL, J.kL, J.fL) + LN(J.hL, J.hR, 7, 'bd') + LN(J.hip, J.neck, 7, 'bd') + LN(J.sL, J.sR, 7, 'bd');
+    s += PL('bd', J.sR, J.eR, J.wR) + PL('bd', J.sL, J.eL, J.wL);
+  } else {
+    s += PL('bf', J.hip, J.k2, J.f2) + PL('bf', J.neck, J.e2, J.w2);
+    if (an.feet) s += LN(J.f2, an.toe ? [J.f2[0] + 12, 185] : [J.f2[0] + 12, J.f2[1]], 7, 'bf');
+    s += LN(J.hip, J.neck, 7, 'bd') + PL('bd', J.hip, J.k1, J.f1);
+    if (an.feet) s += LN(J.f1, an.toe ? [J.f1[0] + 12, 185] : [J.f1[0] + 12, J.f1[1]], 7, 'bd');
+    s += PL('bd', J.neck, J.e1, J.w1);
+  }
+  s += `<circle class="head" cx="${J.head[0].toFixed(1)}" cy="${J.head[1].toFixed(1)}" r="11"/>`;
+  if (an.pr) s += an.pr(J, p);
+  return s + '</svg>';
+}
+let animRaf = null;
+function playAnim(el, key) {
+  stopAnim();
+  if (!el) return;
+  if (!ANIMS[key]) { el.innerHTML = figSVG(key, 0); return; }
+  const t0 = performance.now(), per = 2600;
+  const frame = now => {
+    if (!el.isConnected) { animRaf = null; return; }
+    const ph = ((now - t0) % per) / per;                       // 0..1
+    let u = ph < .5 ? ph * 2 : 2 - ph * 2;                     // aller-retour
+    u = Math.min(1, Math.max(0, (u - .08) / .84));             // petites pauses en haut/bas
+    u = .5 - Math.cos(u * Math.PI) / 2;                        // mouvement fluide
+    el.innerHTML = figSVG(key, u);
+    animRaf = requestAnimationFrame(frame);
+  };
+  animRaf = requestAnimationFrame(frame);
+}
+function stopAnim() { if (animRaf) cancelAnimationFrame(animRaf); animRaf = null; }
+
+/* ================= BIBLIOTHÈQUE D'EXERCICES ================= */
+const CATS = ['Jambes', 'Pecs', 'Dos', 'Épaules', 'Bras', 'Abdos', 'Cardio'];
+const TYPES = ['Superset', 'Full body', 'Cardio', 'Circuit', 'Force', 'Haut du corps', 'Bas du corps', 'Autre'];
+const EXOS = [
+  { id: 'squat_pdc', n: 'Squat poids du corps', cat: 'Jambes', mus: 'Quadriceps, fessiers', eq: 'Aucun', an: 'squat',
+    st: ['Pieds largeur d\'épaules, pointes légèrement vers l\'extérieur.', 'Pousse les fesses en arrière et plie les genoux comme pour t\'asseoir.', 'Descends jusqu\'à avoir les cuisses à l\'horizontale, dos droit, poitrine sortie.', 'Remonte en poussant dans les talons.'],
+    er: ['Genoux qui rentrent vers l\'intérieur.', 'Talons qui décollent.', 'Dos qui s\'arrondit.'] },
+  { id: 'goblet', n: 'Goblet squat', cat: 'Jambes', mus: 'Quadriceps, fessiers, gainage', eq: 'Haltère ou kettlebell', an: 'goblet',
+    st: ['Tiens un haltère vertical contre ta poitrine, coudes vers le bas.', 'Pieds un peu plus larges que les épaules.', 'Descends en gardant le buste le plus droit possible, coudes entre les genoux.', 'Remonte en poussant dans les talons, sans lâcher la posture.'],
+    er: ['Haltère qui s\'éloigne du corps.', 'Genoux qui rentrent.', 'Descente trop courte.'] },
+  { id: 'squat_barre', n: 'Squat barre', cat: 'Jambes', mus: 'Quadriceps, fessiers, lombaires', eq: 'Barre + rack', an: 'squatbar',
+    st: ['Barre posée sur le haut du dos (trapèzes), pas sur la nuque.', 'Sors du rack, pieds largeur d\'épaules.', 'Inspire, gaine le ventre, descends fesses en arrière.', 'Cuisses à l\'horizontale puis remonte en expirant.'],
+    er: ['Dos qui s\'arrondit en bas.', 'Barre sur les cervicales.', 'Charger trop lourd sans pareurs ni sécurités.'] },
+  { id: 'presse', n: 'Presse à cuisses', cat: 'Jambes', mus: 'Quadriceps, fessiers', eq: 'Machine presse', an: 'legpress',
+    st: ['Assieds-toi dos bien collé au dossier.', 'Pieds au milieu de la plateforme, largeur de hanches.', 'Déverrouille et descends en contrôlant jusqu\'à ~90° aux genoux.', 'Pousse sans verrouiller complètement les genoux en haut.'],
+    er: ['Bas du dos qui décolle du siège.', 'Genoux tendus à bloc en haut.', 'Descente trop rapide.'] },
+  { id: 'fente_arr', n: 'Fentes arrière', cat: 'Jambes', mus: 'Quadriceps, fessiers', eq: 'Haltères (optionnel)', an: 'lunge',
+    st: ['Debout, haltères le long du corps.', 'Fais un grand pas en arrière.', 'Descends jusqu\'à ce que le genou arrière frôle le sol, genou avant au-dessus de la cheville.', 'Pousse sur la jambe avant pour revenir. Alterne ou fais toutes les reps d\'un côté.'],
+    er: ['Pas trop court (genou avant qui dépasse beaucoup).', 'Buste qui bascule en avant.', 'Genou avant qui rentre.'] },
+  { id: 'fente_march', n: 'Fentes marchées', cat: 'Jambes', mus: 'Quadriceps, fessiers', eq: 'Haltères (optionnel)', an: 'lunge',
+    st: ['Fais un grand pas en avant.', 'Descends, genou arrière près du sol.', 'Pousse et ramène la jambe arrière directement devant pour le pas suivant.', 'Avance en alternant les jambes.'],
+    er: ['Pas trop courts.', 'Perte d\'équilibre : ralentis.', 'Buste penché.'] },
+  { id: 'sdt', n: 'Soulevé de terre', cat: 'Jambes', mus: 'Fessiers, ischios, dos', eq: 'Barre', an: 'deadlift',
+    st: ['Barre au-dessus du milieu du pied, tibias proches de la barre.', 'Plie hanches et genoux, saisis la barre, dos plat et poitrine sortie.', 'Gaine fort et pousse le sol avec les jambes, la barre frôle les jambes.', 'Termine debout, fessiers serrés, puis redescends en contrôlant.'],
+    er: ['Dos rond : c\'est LA faute à éviter.', 'Barre qui s\'éloigne des jambes.', 'Se pencher en arrière en haut.'] },
+  { id: 'sdt_roumain', n: 'Soulevé de terre jambes tendues (roumain)', cat: 'Jambes', mus: 'Ischios, fessiers', eq: 'Haltères ou barre', an: 'hinge',
+    st: ['Debout, poids devant les cuisses, genoux légèrement fléchis.', 'Pousse les fesses en arrière et laisse le buste basculer, dos plat.', 'Descends jusqu\'à sentir l\'étirement derrière les cuisses (mi-tibia environ).', 'Remonte en poussant les hanches vers l\'avant.'],
+    er: ['Arrondir le dos pour descendre plus bas.', 'Plier les genoux comme un squat.', 'Poids qui s\'éloignent des jambes.'] },
+  { id: 'hip_thrust', n: 'Pont fessier / hip thrust', cat: 'Jambes', mus: 'Fessiers, ischios', eq: 'Aucun / barre / haltère', an: 'bridge',
+    st: ['Allongé sur le dos, genoux pliés, pieds à plat près des fesses.', 'Pousse dans les talons et monte le bassin.', 'En haut, corps aligné des épaules aux genoux, serre fort les fessiers 1 s.', 'Redescends en contrôlant.'],
+    er: ['Cambrer le bas du dos au lieu de serrer les fessiers.', 'Pieds trop loin.', 'Aller trop vite.'] },
+  { id: 'leg_ext', n: 'Leg extension', cat: 'Jambes', mus: 'Quadriceps', eq: 'Machine', an: 'legext',
+    st: ['Règle le dossier pour que tes genoux soient au bord du siège.', 'Boudin posé sur le bas des tibias.', 'Tends les jambes complètement, contracte 1 s.', 'Redescends lentement.'],
+    er: ['Donner des à-coups.', 'Décoller les fesses du siège.'] },
+  { id: 'leg_curl', n: 'Leg curl assis', cat: 'Jambes', mus: 'Ischios', eq: 'Machine', an: 'legcurl',
+    st: ['Genoux alignés avec l\'axe de la machine, boudin derrière les chevilles.', 'Bloque les cuisses avec le boudin du haut.', 'Plie les genoux en ramenant les talons sous le siège.', 'Reviens lentement jambes tendues.'],
+    er: ['Mouvement trop rapide.', 'Amplitude incomplète.'] },
+  { id: 'mollets', n: 'Mollets debout', cat: 'Jambes', mus: 'Mollets', eq: 'Aucun / haltère / machine', an: 'calf',
+    st: ['Debout, idéalement l\'avant des pieds sur une marche.', 'Monte sur la pointe des pieds le plus haut possible.', 'Tiens 1 s en haut.', 'Redescends lentement sous le niveau de la marche.'],
+    er: ['Rebondir en bas.', 'Plier les genoux.'] },
+  { id: 'dc_barre', n: 'Développé couché barre', cat: 'Pecs', mus: 'Pectoraux, triceps, épaules', eq: 'Banc + barre', an: 'bench',
+    st: ['Allongé sur le banc, yeux sous la barre, pieds au sol.', 'Mains un peu plus larges que les épaules, omoplates serrées.', 'Descends la barre jusqu\'au bas des pecs en contrôlant.', 'Pousse vers le haut en expirant.'],
+    er: ['Rebondir sur la poitrine.', 'Fesses qui décollent du banc.', 'Coudes complètement ouverts à 90°.', 'Charger lourd sans pareur.'] },
+  { id: 'dc_halt', n: 'Développé couché haltères', cat: 'Pecs', mus: 'Pectoraux, triceps, épaules', eq: 'Banc + haltères', an: 'benchdb',
+    st: ['Assis au bout du banc, haltères sur les cuisses, allonge-toi en les ramenant à la poitrine.', 'Haltères au niveau des pecs, coudes à ~45° du corps.', 'Pousse vers le haut en rapprochant légèrement les haltères.', 'Redescends lentement.'],
+    er: ['Coudes trop écartés.', 'Haltères qui partent vers le visage.', 'Amplitude trop courte.'] },
+  { id: 'dc_incline', n: 'Développé incliné haltères', cat: 'Pecs', mus: 'Haut des pecs, épaules', eq: 'Banc inclinable + haltères', an: 'benchinc',
+    st: ['Banc incliné à 30-45°.', 'Haltères au niveau du haut des pecs.', 'Pousse vers le haut au-dessus des épaules.', 'Redescends en contrôlant.'],
+    er: ['Banc trop incliné (ça devient des épaules).', 'Cambrer fort le dos.'] },
+  { id: 'pompes', n: 'Pompes', cat: 'Pecs', mus: 'Pectoraux, triceps, gainage', eq: 'Aucun', an: 'pushup',
+    st: ['Mains un peu plus larges que les épaules, corps bien droit de la tête aux pieds.', 'Gaine ventre et fessiers.', 'Descends la poitrine près du sol, coudes à ~45°.', 'Pousse pour remonter. Trop dur ? Fais-les sur les genoux.'],
+    er: ['Fesses en l\'air ou ventre qui tombe.', 'Coudes écartés à 90°.', 'Demi-amplitude.'] },
+  { id: 'tirage_vert', n: 'Tirage vertical', cat: 'Dos', mus: 'Grand dorsal, biceps', eq: 'Poulie haute', an: 'pulldown',
+    st: ['Assis, cuisses bloquées sous les boudins.', 'Barre en prise large, buste légèrement penché en arrière.', 'Tire la barre vers le haut de la poitrine en descendant les coudes.', 'Remonte lentement bras tendus.'],
+    er: ['Tirer derrière la nuque.', 'Se balancer en arrière pour tricher.', 'Tirer seulement avec les bras.'] },
+  { id: 'tractions', n: 'Tractions', cat: 'Dos', mus: 'Grand dorsal, biceps', eq: 'Barre de traction', an: 'pullup',
+    st: ['Suspendu, mains un peu plus larges que les épaules.', 'Abaisse les épaules et tire les coudes vers le bas.', 'Monte jusqu\'à ce que le menton passe la barre.', 'Redescends en contrôlant jusqu\'aux bras tendus. Trop dur ? Machine assistée ou élastique.'],
+    er: ['Se balancer (kipping).', 'Demi-amplitude.'] },
+  { id: 'rowing_halt', n: 'Rowing haltère', cat: 'Dos', mus: 'Dos, biceps', eq: 'Haltère (+ banc)', an: 'row',
+    st: ['Penché en avant dos plat (une main et un genou sur un banc si possible).', 'Bras tendu vers le sol avec l\'haltère.', 'Tire le coude vers le haut et l\'arrière, haltère vers la hanche.', 'Redescends lentement. Fais un côté puis l\'autre.'],
+    er: ['Tourner le buste pour monter.', 'Dos rond.', 'Tirer vers l\'épaule au lieu de la hanche.'] },
+  { id: 'rowing_barre', n: 'Rowing barre', cat: 'Dos', mus: 'Dos, biceps, lombaires', eq: 'Barre', an: 'rowbar',
+    st: ['Penché en avant à ~45°, dos plat, genoux fléchis.', 'Barre bras tendus.', 'Tire la barre vers le nombril en serrant les omoplates.', 'Redescends en contrôlant.'],
+    er: ['Se redresser à chaque rep.', 'Dos rond.'] },
+  { id: 'tirage_horiz', n: 'Tirage horizontal poulie', cat: 'Dos', mus: 'Milieu du dos, biceps', eq: 'Poulie basse', an: 'cablerow',
+    st: ['Assis, pieds sur les cale-pieds, genoux légèrement fléchis.', 'Bras tendus, dos droit.', 'Tire la poignée vers le ventre en serrant les omoplates.', 'Reviens lentement bras tendus sans arrondir le dos.'],
+    er: ['Se balancer d\'avant en arrière.', 'Épaules qui montent vers les oreilles.'] },
+  { id: 'dev_militaire', n: 'Développé militaire haltères', cat: 'Épaules', mus: 'Épaules, triceps', eq: 'Haltères', an: 'press',
+    st: ['Debout ou assis, haltères à hauteur d\'épaules, paumes vers l\'avant.', 'Gaine le ventre.', 'Pousse au-dessus de la tête jusqu\'à bras presque tendus.', 'Redescends à hauteur d\'oreilles.'],
+    er: ['Cambrer le bas du dos.', 'Descendre trop bas trop vite.'] },
+  { id: 'elev_lat', n: 'Élévations latérales', cat: 'Épaules', mus: 'Épaules (deltoïdes)', eq: 'Haltères légers', an: 'lateral',
+    st: ['Debout, haltères le long du corps, coudes très légèrement fléchis.', 'Monte les bras sur les côtés jusqu\'à hauteur d\'épaules.', 'Petits doigts légèrement plus hauts que les pouces.', 'Redescends lentement.'],
+    er: ['Prendre trop lourd et donner des à-coups.', 'Monter les épaules vers les oreilles.', 'Dépasser la hauteur des épaules.'] },
+  { id: 'curl', n: 'Curl haltères', cat: 'Bras', mus: 'Biceps', eq: 'Haltères', an: 'curl',
+    st: ['Debout, haltères le long du corps, paumes vers l\'avant.', 'Coudes collés au corps.', 'Plie les coudes pour monter les haltères vers les épaules.', 'Redescends lentement jusqu\'aux bras tendus.'],
+    er: ['Balancer le dos.', 'Coudes qui avancent.'] },
+  { id: 'curl_marteau', n: 'Curl marteau', cat: 'Bras', mus: 'Biceps, avant-bras', eq: 'Haltères', an: 'curl',
+    st: ['Comme le curl, mais paumes face à face (prise marteau).', 'Coudes fixes.', 'Monte, contracte, redescends lentement.'],
+    er: ['Balancer le corps.', 'Aller trop vite.'] },
+  { id: 'triceps_poulie', n: 'Extension triceps poulie', cat: 'Bras', mus: 'Triceps', eq: 'Poulie haute (corde ou barre)', an: 'pushdown',
+    st: ['Face à la poulie, coudes collés au corps.', 'Pousse vers le bas jusqu\'aux bras tendus.', 'Contracte 1 s en bas.', 'Remonte jusqu\'à ~90° sans décoller les coudes.'],
+    er: ['Coudes qui bougent.', 'Se pencher pour pousser avec le poids du corps.'] },
+  { id: 'triceps_tete', n: 'Extension triceps au-dessus de la tête', cat: 'Bras', mus: 'Triceps', eq: 'Haltère', an: 'overhead',
+    st: ['Tiens un haltère à deux mains au-dessus de la tête.', 'Coudes pointés vers le haut, proches de la tête.', 'Descends l\'haltère derrière la tête en pliant les coudes.', 'Remonte bras tendus.'],
+    er: ['Coudes qui s\'écartent.', 'Cambrer le dos.'] },
+  { id: 'gainage', n: 'Gainage (planche)', cat: 'Abdos', mus: 'Abdos, tout le tronc', eq: 'Aucun', an: 'plank',
+    st: ['Avant-bras au sol, coudes sous les épaules.', 'Corps aligné de la tête aux talons.', 'Serre ventre et fessiers, respire normalement.', 'Tiens le temps indiqué.'],
+    er: ['Fesses trop hautes ou bassin qui tombe.', 'Bloquer sa respiration.'] },
+  { id: 'crunch', n: 'Crunch', cat: 'Abdos', mus: 'Grands droits (abdos)', eq: 'Aucun', an: 'crunch',
+    st: ['Allongé sur le dos, genoux pliés, pieds au sol.', 'Bras tendus vers les genoux (ou mains aux tempes).', 'Enroule le haut du dos pour décoller les épaules du sol.', 'Redescends lentement sans reposer complètement la tête.'],
+    er: ['Tirer sur la nuque avec les mains.', 'Aller trop vite.'] },
+  { id: 'releve_jambes', n: 'Relevés de jambes allongé', cat: 'Abdos', mus: 'Bas des abdos', eq: 'Aucun', an: 'legraise',
+    st: ['Allongé, bras le long du corps, bas du dos plaqué au sol.', 'Monte les jambes tendues jusqu\'à la verticale.', 'Redescends lentement sans toucher le sol.', 'Trop dur ? Plie les genoux.'],
+    er: ['Bas du dos qui se cambre.', 'Laisser tomber les jambes.'] },
+  { id: 'velo', n: 'Vélo', cat: 'Cardio', mus: 'Cardio, jambes', eq: 'Vélo d\'appartement', an: 'bike',
+    st: ['Règle la selle : jambe presque tendue quand la pédale est en bas.', 'Pédale à un rythme où tu peux encore parler (échauffement).', 'Pour du fractionné : 30 s vite / 30 s lent.'],
+    er: ['Selle trop basse (genoux).', 'Résistance trop forte dès le début.'] },
+  { id: 'rameur', n: 'Rameur', cat: 'Cardio', mus: 'Cardio, dos, jambes', eq: 'Rameur', an: 'rower',
+    st: ['Pousse d\'abord avec les jambes.', 'Puis bascule légèrement le buste en arrière.', 'Termine en tirant la poignée vers le bas des côtes.', 'Reviens dans l\'ordre inverse : bras, buste, jambes.'],
+    er: ['Tirer avec les bras en premier.', 'Dos rond.'] },
+  { id: 'tapis', n: 'Course / tapis', cat: 'Cardio', mus: 'Cardio, jambes', eq: 'Tapis ou extérieur', an: 'run',
+    st: ['Commence en marche rapide 2-3 min.', 'Cours à allure confortable, foulée courte.', 'Bras pliés à 90°, épaules relâchées.'],
+    er: ['Partir trop vite.', 'Se tenir aux barres du tapis.'] },
+  { id: 'jumping', n: 'Jumping jacks', cat: 'Cardio', mus: 'Cardio, tout le corps', eq: 'Aucun', an: 'jacks',
+    st: ['Debout, pieds joints, bras le long du corps.', 'Saute en écartant les jambes et en montant les bras au-dessus de la tête.', 'Saute à nouveau pour revenir.', 'Garde un rythme régulier.'],
+    er: ['Atterrir talons bloqués : reste souple sur l\'avant du pied.'] },
+  { id: 'corde', n: 'Corde à sauter', cat: 'Cardio', mus: 'Cardio, mollets', eq: 'Corde', an: 'rope',
+    st: ['Coudes près du corps, ce sont les poignets qui font tourner la corde.', 'Petits sauts sur l\'avant du pied.', 'Regard devant, dos droit.'],
+    er: ['Sauter trop haut.', 'Faire tourner avec les épaules.'] }
+];
+
+/* ================= DONNÉES / PROFILS ================= */
+function defaultProgram() {
+  const it = (exo, sets, reps, rest, ss = false) => ({ exo, sets, reps, kg: '', rest, ss });
+  return {
+    id: uid(), name: 'Superset Full Body', type: 'Superset', note: 'Max 1h · 3x par semaine (ex : lun / mer / ven). Enchaîne A puis B sans pause, repos après la paire.',
+    items: [
+      it('velo', 1, '6 min', 60),
+      it('goblet', 4, '10', 0, true), it('dc_halt', 4, '10', 90),
+      it('tirage_vert', 3, '10', 0, true), it('fente_arr', 3, '10/jambe', 75),
+      it('rowing_halt', 3, '10/bras', 0, true), it('dev_militaire', 3, '10', 75),
+      it('sdt_roumain', 3, '10', 0, true), it('pompes', 3, 'max', 60),
+      it('gainage', 3, '40 s', 0, true), it('crunch', 3, '15', 45)
+    ]
+  };
+}
+const newData = () => ({ v: 1, programs: [defaultProgram()], history: [], customExos: [], active: null, body: { entries: [], goals: {} } });
+let profiles = store.get('gym.profiles', null);
+if (!profiles || !profiles.list || !profiles.list.length) {
+  const id = uid(); profiles = { current: id, list: [{ id, name: 'Moi' }] };
+  store.set('gym.profiles', profiles); store.set('gym.data.' + id, newData());
+}
+let D = loadData(profiles.current);
+function loadData(id) { const d = store.get('gym.data.' + id, null) || newData(); d.programs ||= []; d.history ||= []; d.customExos ||= []; d.body ||= { entries: [], goals: {} }; d.body.entries ||= []; d.body.goals ||= {}; if (d.active === undefined) d.active = null; return d; }
+function saveD() { return store.set('gym.data.' + profiles.current, D); }
+function saveProfiles() { store.set('gym.profiles', profiles); }
+const curProfile = () => profiles.list.find(p => p.id === profiles.current) || profiles.list[0];
+const allExos = () => EXOS.concat(D.customExos);
+const exoById = id => allExos().find(e => e.id === id) || { id, n: '(exo supprimé)', cat: '', mus: '', st: [], er: [] };
+
+function estimate(items) {
+  const blocks = toBlocks(items); let s = 0;
+  for (const b of blocks) {
+    const rounds = Math.max(...b.map(i => +i.sets || 1));
+    for (let r = 1; r <= rounds; r++) for (const i of b) if (r <= (+i.sets || 1)) s += (parseSecs(i.reps) || 45) + (+i.rest || 0) + 10;
+  }
+  return s;
+}
+function toBlocks(items) {
+  const out = []; let cur = [];
+  items.forEach((it, i) => { cur.push(it); if (!it.ss || i === items.length - 1) { out.push(cur); cur = []; } });
+  return out;
+}
+function lastPerf(exoId, beforeTs) {
+  for (let i = D.history.length - 1; i >= 0; i--) {
+    const h = D.history[i]; if (beforeTs && h.date >= beforeTs) continue;
+    const logs = h.logs.filter(l => l.exo === exoId);
+    if (logs.length) return { date: h.date, logs };
+  }
+  return null;
+}
+const perfStr = logs => logs.map(l => l.dur !== undefined ? (num(l.dur) ? num(l.dur) + ' min' : '?') + (num(l.dist) ? ' / ' + num(l.dist) + ' km' : '') : (l.reps || '?') + (num(l.kg) ? '×' + num(l.kg) + 'kg' : '')).join(' · ');
+
+/* ================= NAVIGATION ================= */
+let tab = 'home', view = null, editing = null, exoFilter = { q: '', cat: 'Tous' }, summary = null;
+function go(t) { tab = t; view = null; render(); window.scrollTo(0, 0); }
+function render() {
+  stopAnim();
+  document.body.classList.toggle('full', !!view);
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  $('#profBadge').textContent = '👤 ' + curProfile().name;
+  const titles = { home: 'Programmes', exos: 'Exercices', prog: 'Progrès', histo: 'Historique', profil: 'Profil' };
+  $('#title').textContent = titles[tab];
+  const m = $('#main');
+  if (view === 'workout') m.innerHTML = vWorkout();
+  else if (view === 'editor') m.innerHTML = vEditor();
+  else if (view === 'summary') m.innerHTML = vSummary();
+  else m.innerHTML = ({ home: vHome, exos: vExos, prog: vProg, histo: vHisto, profil: vProfil })[tab]();
+  afterRender();
+  wakeLock(view === 'workout');
+}
+function afterRender() {
+  if (view === 'workout') { const el = $('#wkAnim'); if (el) playAnim(el, el.dataset.an); tick(); }
+  if (!view && tab === 'exos') document.querySelectorAll('[data-thumb]').forEach(el => el.innerHTML = figSVG(el.dataset.thumb, 1));
+  if (view === 'editor') updEstimate();
+}
+
+/* ---------- Programmes ---------- */
+function vHome() {
+  let h = '';
+  if (D.active) {
+    const A = D.active;
+    h += `<div class="card banner"><div class="row"><div class="sp"><b>⏱️ Séance en cours</b><div class="small mut">${esc(A.name)} · ${A.pos}/${A.steps.length} séries</div></div><button class="btn pri" data-a="resume">Reprendre</button></div></div>`;
+  }
+  if (!D.programs.length) h += `<div class="empty">Aucun programme.<br>Crée le tien ci-dessous 👇</div>`;
+  for (const p of D.programs) {
+    const blocks = toBlocks(p.items), nss = blocks.filter(b => b.length > 1).length;
+    h += `<div class="card">
+      <div class="row" style="align-items:flex-start"><div class="sp"><h3>${esc(p.name)}</h3>
+        <div style="margin-top:6px"><span class="tag">${esc(p.type)}</span><span class="tag">${p.items.length} exos</span>${nss ? `<span class="tag ss">${nss} supersets</span>` : ''}<span class="tag">≈ ${fmtDur(estimate(p.items))}</span></div></div>
+        <button class="iconbtn" data-a="progMenu" data-id="${p.id}">⋯</button></div>
+      ${p.note ? `<div class="small mut" style="margin:8px 0 0">${esc(p.note)}</div>` : ''}
+      <div class="small" style="margin:10px 0 12px;color:#c3c9d4">${blocks.map(b => b.map(i => esc(exoById(i.exo).n)).join(' + ')).join(' · ')}</div>
+      <div class="row"><button class="btn pri sp" data-a="start" data-id="${p.id}">▶ Démarrer</button><button class="btn" data-a="edit" data-id="${p.id}">✏️ Modifier</button></div>
+    </div>`;
+  }
+  h += `<button class="btn ghost block" data-a="newProg">＋ Créer un programme</button>`;
+  const last = D.history[D.history.length - 1];
+  if (last) h += `<div class="sec">Dernière séance</div><div class="card small"><b>${esc(last.progName)}</b> · ${fmtDate(last.date)} · ${fmtDur((last.end - last.date) / 1000)} · ${last.logs.length} séries</div>`;
+  return h;
+}
+
+/* ---------- Éditeur de programme ---------- */
+function vEditor() {
+  const p = editing;
+  let h = `<div class="vhead"><button class="iconbtn" data-a="edCancel">✕</button><h2>${p._new ? 'Nouveau programme' : 'Modifier'}</h2><button class="btn pri" data-a="edSave">Enregistrer</button></div><div class="wk" style="padding-top:14px">
+    <label class="lbl">Nom</label><input data-ef="name" value="${esc(p.name)}" placeholder="Ex : Push day">
+    <div class="row" style="margin-top:10px"><div class="sp"><label class="lbl">Type de séance</label><select data-ef="type">${TYPES.map(t => `<option ${t === p.type ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div style="text-align:right"><label class="lbl">Durée estimée</label><b id="edEst"></b></div></div>
+    <label class="lbl" style="margin-top:10px">Note (optionnel)</label><input data-ef="note" value="${esc(p.note || '')}" placeholder="Ex : 3x par semaine">
+    <div class="sec">Exercices</div>`;
+  if (!p.items.length) h += `<div class="empty small">Ajoute ton premier exercice 👇</div>`;
+  p.items.forEach((it, i) => {
+    const e = exoById(it.exo), inss = it.ss || (i > 0 && p.items[i - 1].ss);
+    h += `<div class="item ${inss ? 'inss' : ''}">
+      <div class="row"><button class="sp" style="text-align:left" data-a="edPick" data-i="${i}"><b>${i + 1}. ${esc(e.n)}</b> <span class="mut small">↻</span><div class="small mut">${esc(e.cat)}</div></button>
+        <button class="iconbtn" data-a="fiche" data-id="${e.id}">ℹ️</button>
+        <button class="iconbtn" data-a="edUp" data-i="${i}">↑</button><button class="iconbtn" data-a="edDown" data-i="${i}">↓</button><button class="iconbtn" data-a="edDel" data-i="${i}">🗑</button></div>
+      <div class="grid4">
+        <div><label>Séries</label><input type="number" inputmode="numeric" min="1" data-i="${i}" data-f="sets" value="${esc(it.sets)}"></div>
+        <div><label>Reps / durée</label><input data-i="${i}" data-f="reps" value="${esc(it.reps)}" placeholder="10, 40 s"></div>
+        <div><label>Poids (kg)</label><input type="number" inputmode="decimal" step="0.5" data-i="${i}" data-f="kg" value="${esc(it.kg)}" placeholder="—"></div>
+        <div><label>Repos (s)</label><input type="number" inputmode="numeric" step="5" data-i="${i}" data-f="rest" value="${esc(it.rest)}"></div>
+      </div></div>`;
+    if (i < p.items.length - 1) h += `<label class="link ${it.ss ? 'on' : ''}"><input type="checkbox" data-i="${i}" data-f="ss" ${it.ss ? 'checked' : ''}> 🔗 Superset avec l'exo suivant (pas de repos entre les deux)</label>`;
+    else h += `<div style="height:10px"></div>`;
+  });
+  h += `<button class="btn ghost block" data-a="edAdd">＋ Ajouter un exercice</button>
+    <p class="small mut">💡 Superset : coche 🔗 sur le 1er exo et mets son repos à 0. Le repos du 2e exo = repos après la paire.</p></div>`;
+  return h;
+}
+function updEstimate() { const el = $('#edEst'); if (el) el.textContent = '≈ ' + fmtDur(estimate(editing.items)); }
+
+/* ---------- Exercices ---------- */
+function vExos() {
+  const q = exoFilter.q.toLowerCase(), c = exoFilter.cat;
+  const list = allExos().filter(e => (c === 'Tous' || (c === 'Mes exos' ? e.custom : e.cat === c)) && (!q || (e.n + ' ' + e.mus).toLowerCase().includes(q)));
+  let h = `<input id="exoQ" placeholder="🔍 Rechercher un exercice ou un muscle" value="${esc(exoFilter.q)}">
+    <div class="chips">${['Tous', ...CATS, 'Mes exos'].map(x => `<button class="chip ${x === c ? 'on' : ''}" data-a="exoCat" data-c="${x}">${x}</button>`).join('')}</div><div id="exoList">`;
+  h += exoListHTML(list, 'fiche');
+  return h + `</div><button class="btn ghost block" data-a="newExo" style="margin-top:8px">＋ Créer un exercice perso</button>`;
+}
+function exoListHTML(list, action) {
+  if (!list.length) return `<div class="empty">Aucun exercice trouvé.</div>`;
+  return list.map(e => `<button class="exrow" data-a="${action}" data-id="${e.id}"><div class="th" data-thumb="${e.an || ''}"></div><div class="sp"><div class="nm">${esc(e.n)}</div><div class="small mut">${esc(e.cat)}${e.mus ? ' · ' + esc(e.mus) : ''}</div></div><span class="mut">›</span></button>`).join('');
+}
+function openFiche(id) {
+  const e = exoById(id), lp = lastPerf(id);
+  const best = D.history.flatMap(h => h.logs).filter(l => l.exo === id).reduce((m, l) => Math.max(m, num(l.kg)), 0);
+  openSheet(`<div class="grab"></div><h2>${esc(e.n)}</h2>
+    <div style="margin-bottom:10px"><span class="tag">${esc(e.cat)}</span>${e.mus ? `<span class="tag">${esc(e.mus)}</span>` : ''}${e.eq ? `<span class="tag">🏷 ${esc(e.eq)}</span>` : ''}</div>
+    <div class="animbox" id="ficheAnim"></div>
+    ${e.an ? '<p class="small mut" style="text-align:center;margin-top:-4px">Schéma animé du mouvement (vu de profil)</p>' : ''}
+    ${e.st && e.st.length ? `<h3>Comment faire</h3><ol>${e.st.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+    ${e.desc ? `<h3>Explication</h3><p style="white-space:pre-wrap">${esc(e.desc)}</p>` : ''}
+    ${e.er && e.er.length ? `<h3>⚠️ Erreurs à éviter</h3><ul>${e.er.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+    ${exoSeries(id).length > 1 ? `<h3>📈 Ta progression</h3>${exoChart(id)}` : ''}
+    <h3>Tes perfs</h3><p class="small mut">${lp ? `Dernière fois (${fmtDate(lp.date)}) : ${esc(perfStr(lp.logs))}${best ? `<br>Record de charge : <b style="color:var(--fg)">${best} kg</b>` : ''}` : 'Pas encore fait.'}</p>
+    <div class="row" style="margin-top:12px">${e.custom ? `<button class="btn bad" data-a="delExo" data-id="${e.id}">Supprimer</button>` : ''}<button class="btn sp" data-a="closeSheet">Fermer</button></div>`);
+  playAnim($('#ficheAnim'), e.an);
+}
+
+/* ---------- Progrès : courbes + mensurations ---------- */
+const METRICS = [
+  { k: 'poids', n: 'Poids', u: 'kg', i: '⚖️' }, { k: 'taille', n: 'Tour de taille', u: 'cm', i: '📏' },
+  { k: 'bras', n: 'Tour de bras', u: 'cm', i: '💪' }, { k: 'poitrine', n: 'Tour de poitrine', u: 'cm', i: '🫁' }, { k: 'cuisse', n: 'Tour de cuisse', u: 'cm', i: '🦵' },
+  { k: 'avantbras', n: 'Tour d\'avant-bras', u: 'cm', i: '✊' }, { k: 'mollet', n: 'Tour de mollet', u: 'cm', i: '🦶' }
+];
+let progSel = { exo: null, body: 'poids', cardio: 'dur' };
+function exoSeries(id, mode) {
+  const e = exoById(id), cardio = e.cat === 'Cardio', out = [];
+  for (const h of D.history) {
+    const ls = h.logs.filter(l => l.exo === id); if (!ls.length) continue;
+    if (cardio) {
+      const dur = ls.reduce((t, l) => t + num(l.dur), 0), dist = ls.reduce((t, l) => t + num(l.dist), 0);
+      const v = (mode || progSel.cardio) === 'dist' ? dist : (mode || progSel.cardio) === 'speed' ? (dur && dist ? dist / (dur / 60) : 0) : dur;
+      if (v) out.push({ x: h.date, y: +v.toFixed(2) });
+    } else {
+      const kg = Math.max(...ls.map(l => num(l.kg))), reps = Math.max(...ls.map(l => num(l.reps)));
+      if (kg) out.push({ x: h.date, y: kg }); else if (reps) out.push({ x: h.date, y: reps, reps: 1 });
+    }
+  }
+  return out;
+}
+function exoChart(id) {
+  const e = exoById(id), pts = exoSeries(id);
+  if (e.cat === 'Cardio') { const u = { dur: 'min', dist: 'km', speed: 'km/h' }[progSel.cardio]; return lineChart(pts, { unit: u }); }
+  return lineChart(pts, { unit: pts.some(p => !p.reps) ? 'kg' : 'reps' });
+}
+function lineChart(pts, { unit = '', goal = null } = {}) {
+  if (!pts.length) return `<div class="empty small">Pas encore de données.</div>`;
+  const W = 340, H = 180, pl = 38, pr = 14, pt = 16, pb = 26;
+  let ys = pts.map(p => p.y); if (goal != null) ys = ys.concat(goal);
+  let lo = Math.min(...ys), hi = Math.max(...ys); if (hi === lo) { hi += 1; lo -= 1; } const pad = (hi - lo) * .12; lo -= pad; hi += pad;
+  const x0 = pts[0].x, x1 = pts[pts.length - 1].x, sx = x => pts.length === 1 ? (pl + W - pr) / 2 : pl + (x - x0) / (x1 - x0) * (W - pl - pr), sy = y => pt + (hi - y) / (hi - lo) * (H - pt - pb);
+  const f = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
+  let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;background:var(--bg);border-radius:12px;margin:6px 0 4px">`;
+  for (let i = 0; i <= 3; i++) { const v = lo + (hi - lo) * i / 3, y = sy(v); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="#232731"/><text x="${pl - 5}" y="${y + 4}" fill="#8b93a3" font-size="10" text-anchor="end">${f(v)}</text>`; }
+  if (goal != null) s += `<line x1="${pl}" x2="${W - pr}" y1="${sy(goal)}" y2="${sy(goal)}" stroke="#2ecc71" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W - pr}" y="${sy(goal) - 5}" fill="#2ecc71" font-size="11" text-anchor="end">🎯 ${f(goal)} ${unit}</text>`;
+  if (pts.length > 1) s += `<polyline points="${pts.map(p => sx(p.x).toFixed(1) + ',' + sy(p.y).toFixed(1)).join(' ')}" fill="none" stroke="#ff7a1a" stroke-width="2.5" stroke-linejoin="round"/>`;
+  pts.forEach((p, i) => { s += `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="${i === pts.length - 1 ? 5 : 3.5}" fill="#ff7a1a"/>`; });
+  const lp = pts[pts.length - 1]; s += `<text x="${Math.min(sx(lp.x), W - pr - 4)}" y="${sy(lp.y) - 9}" fill="#e8ecf2" font-size="12" font-weight="700" text-anchor="end">${f(lp.y)} ${unit}</text>`;
+  const d = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  s += `<text x="${pl}" y="${H - 7}" fill="#8b93a3" font-size="10">${d(x0)}</text>${pts.length > 1 ? `<text x="${W - pr}" y="${H - 7}" fill="#8b93a3" font-size="10" text-anchor="end">${d(x1)}</text>` : ''}</svg>`;
+  if (pts.length > 1) { const diff = lp.y - pts[0].y; s += `<div class="small" style="text-align:center;color:${diff === 0 ? 'var(--mut)' : 'var(--acc2)'}">${diff > 0 ? '+' : ''}${f(diff)} ${unit} depuis le ${d(x0)}</div>`; }
+  return s;
+}
+function bodyLast(k) { const es = D.body.entries.filter(e => num(e[k])); return es.length ? num(es[es.length - 1][k]) : null; }
+function vProg() {
+  const B = D.body, m = METRICS.find(x => x.k === progSel.body), goal = num(B.goals[m.k]) || null;
+  let h = `<div class="sec">Corps & objectifs</div><div class="card">
+    <div class="chips" style="margin-top:0">${METRICS.map(x => `<button class="chip ${x.k === m.k ? 'on' : ''}" data-a="bodyM" data-k="${x.k}">${x.i} ${x.n}</button>`).join('')}</div>
+    ${lineChart(B.entries.filter(e => num(e[m.k])).map(e => ({ x: e.date, y: num(e[m.k]) })), { unit: m.u, goal })}`;
+  const cur = bodyLast(m.k);
+  h += `<div class="row" style="margin-top:8px"><div class="sp small">${cur != null ? `Actuel : <b>${cur} ${m.u}</b>` : 'Pas encore de mesure.'}${goal ? ` · Objectif : <b style="color:var(--ok)">${goal} ${m.u}</b>${cur != null ? `<br><span class="mut">${cur === goal ? '🎉 Objectif atteint !' : 'Encore ' + (Math.round(Math.abs(goal - cur) * 10) / 10) + ' ' + m.u + (goal > cur ? ' à prendre' : ' à perdre')}</span>` : ''}` : ''}</div>
+    <button class="btn small" data-a="setGoal" data-k="${m.k}">🎯 Objectif</button></div>
+    <button class="btn pri block" data-a="addMeasure" style="margin-top:12px">＋ Nouvelle mesure</button>
+    ${B.entries.length ? `<button class="btn ghost block small" data-a="listMeasures" style="margin-top:8px">Voir / supprimer mes mesures (${B.entries.length})</button>` : ''}</div>`;
+  const done = [...new Set(D.history.flatMap(s => s.logs.map(l => l.exo)))].map(exoById);
+  h += `<div class="sec">Progression par exercice</div>`;
+  if (!done.length) return h + `<div class="card empty small">Fais une première séance pour voir tes courbes 💪</div>`;
+  if (!progSel.exo || !done.find(e => e.id === progSel.exo)) progSel.exo = done[0].id;
+  const e = exoById(progSel.exo), cardio = e.cat === 'Cardio';
+  h += `<div class="card"><select id="progEx">${done.map(x => `<option value="${x.id}" ${x.id === e.id ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select>
+    ${cardio ? `<div class="chips">${[['dur', '⏱ Durée'], ['dist', '📍 Distance'], ['speed', '⚡ Vitesse']].map(([k, n]) => `<button class="chip ${progSel.cardio === k ? 'on' : ''}" data-a="cardioM" data-k="${k}">${n}</button>`).join('')}</div>` : `<p class="small mut" style="margin:8px 0 0">Charge max soulevée à chaque séance${exoSeries(e.id).some(p => p.reps) ? ' (reps max si sans charge)' : ''}</p>`}
+    ${exoChart(e.id)}</div>`;
+  const recs = done.filter(x => x.cat !== 'Cardio').map(x => ({ x, best: Math.max(0, ...D.history.flatMap(s => s.logs).filter(l => l.exo === x.id).map(l => num(l.kg))) })).filter(r => r.best).sort((a, b) => b.best - a.best);
+  if (recs.length) h += `<div class="sec">🏆 Tes records</div><div class="card">${recs.map(r => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="sp">${esc(r.x.n)}</span><b>${r.best} kg</b></div>`).join('')}</div>`;
+  return h;
+}
+/* ---------- Historique ---------- */
+function vHisto() {
+  if (!D.history.length) return `<div class="empty">Pas encore de séance.<br>Lance un programme pour commencer 💪</div>`;
+  const now = new Date(), month = D.history.filter(h => { const d = new Date(h.date); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
+  const weekAgo = Date.now() - 7 * 864e5, week = D.history.filter(h => h.date >= weekAgo).length;
+  let h = `<div class="card stat"><div><b>${week}</b><span class="small mut">7 derniers jours</span></div><div><b>${month.length}</b><span class="small mut">ce mois</span></div><div><b>${D.history.length}</b><span class="small mut">au total</span></div></div>`;
+  for (const s of D.history.slice().reverse()) {
+    h += `<button class="exrow" data-a="histDetail" data-id="${s.id}" style="padding:12px"><div class="sp"><div class="nm">${esc(s.progName)}</div><div class="small mut">${fmtDate(s.date)} · ${fmtDur((s.end - s.date) / 1000)} · ${s.logs.length} séries${vol(s) ? ' · ' + Math.round(vol(s)) + ' kg soulevés' : ''}</div></div><span class="tag">${esc(s.type || '')}</span></button>`;
+  }
+  return h;
+}
+const vol = s => s.logs.reduce((t, l) => t + (l.dur !== undefined ? 0 : num(l.reps) * num(l.kg)), 0);
+function openHist(id) {
+  const s = D.history.find(x => x.id === id); if (!s) return;
+  const by = {}; s.logs.forEach(l => (by[l.exo] ||= []).push(l));
+  openSheet(`<div class="grab"></div><h2>${esc(s.progName)}</h2><p class="small mut">${new Date(s.date).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })} · ${fmtDur((s.end - s.date) / 1000)}</p>
+    ${Object.entries(by).map(([ex, ls]) => `<div class="card" style="background:var(--card2);margin-bottom:8px"><b>${esc(exoById(ex).n)}</b><div class="small mut">${esc(perfStr(ls))}</div></div>`).join('')}
+    <div class="row" style="margin-top:12px"><button class="btn bad" data-a="delHist" data-id="${s.id}">Supprimer</button><button class="btn sp" data-a="closeSheet">Fermer</button></div>`);
+}
+
+/* ---------- Profil + sauvegarde ---------- */
+function vProfil() {
+  const le = store.get('gym.lastExport', null), bi = store.get('gym.beforeImport', null);
+  let h = `<div class="sec">Profils</div>`;
+  for (const p of profiles.list) {
+    const on = p.id === profiles.current;
+    h += `<div class="card row" style="padding:10px 12px"><button class="sp row" data-a="switchProf" data-id="${p.id}" style="text-align:left"><span style="font-size:20px">${on ? '✅' : '⚪'}</span><b>${esc(p.name)}</b></button>
+      <button class="iconbtn" data-a="renProf" data-id="${p.id}">✏️</button>${profiles.list.length > 1 ? `<button class="iconbtn" data-a="delProf" data-id="${p.id}">🗑</button>` : ''}</div>`;
+  }
+  h += `<button class="btn ghost block" data-a="newProf">＋ Ajouter un profil</button>
+    <div class="sec">Sauvegarde</div>
+    <div class="card"><p class="small" style="margin-top:0">La sauvegarde contient <b>tous les profils</b> (programmes, historique, exos perso). Fais-en une avant chaque mise à jour de l'app.</p>
+      <p class="small mut">${le ? `Dernière sauvegarde : ${new Date(le.at).toLocaleString('fr-FR')}<br>📁 ${esc(le.where)}` : 'Aucune sauvegarde faite pour l\'instant.'}</p>
+      <div class="row"><button class="btn pri sp" data-a="export">💾 Sauvegarder</button><button class="btn sp" data-a="import">📂 Restaurer</button></div>
+      ${bi ? `<button class="btn ghost block small" style="margin-top:10px" data-a="undoImport">↩️ Annuler la dernière restauration (${new Date(bi.exportedAt).toLocaleString('fr-FR')})</button>` : ''}
+    </div>
+    <p class="small mut" style="text-align:center">Muscu v${APP_VERSION} · données stockées uniquement sur ce téléphone</p>`;
+  return h;
+}
+const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}h${z(d.getMinutes())}`; };
+function buildBackup() {
+  saveD();
+  const data = {}; profiles.list.forEach(p => data[p.id] = store.get('gym.data.' + p.id, null));
+  return { app: 'muscu', format: 1, appVersion: APP_VERSION, exportedAt: new Date().toISOString(), profiles: JSON.parse(JSON.stringify(profiles)), data };
+}
+async function exportData() {
+  const payload = buildBackup(), json = JSON.stringify(payload), name = `muscu-sauvegarde-${stamp()}.json`;
+  const FS = getPlugin('Filesystem');
+  if (FS) {
+    const path = 'Muscu/' + name;
+    try {
+      await FS.writeFile({ path, data: json, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true });
+      const back = await FS.readFile({ path, directory: 'DOCUMENTS', encoding: 'utf8' });
+      if (back.data !== json) throw new Error('Le fichier relu ne correspond pas');
+      JSON.parse(back.data);
+      store.set('gym.lastExport', { at: Date.now(), where: 'Documents/Muscu/' + name });
+      openSheet(`<div class="grab"></div><h2>✅ Sauvegarde vérifiée</h2>
+        <p>Fichier écrit puis relu sans erreur :</p><div class="card" style="background:var(--card2)"><b>📁 Documents/Muscu/</b><br><span class="small">${esc(name)}</span></div>
+        <p class="small mut">Tu le retrouves dans l'appli <b>Mes fichiers</b> → Stockage interne → Documents → Muscu.<br>Conseil : envoie-le aussi ailleurs (Drive, mail) au cas où tu changes de téléphone.</p>
+        <div class="row"><button class="btn sp" data-a="closeSheet">OK</button><button class="btn pri sp" data-a="shareBackup" data-n="${esc(name)}">📤 Envoyer ailleurs</button></div>`);
+      render();
+      return;
+    } catch (e) {
+      console.error(e);
+      toast('Dossier Documents inaccessible, passage par le partage…', 3000);
+      try { await shareFile(json, name); store.set('gym.lastExport', { at: Date.now(), where: 'Partagé : ' + name + ' (vérifie où tu l\'as envoyé)' }); render(); }
+      catch (e2) { alertSheet('❌ Échec de la sauvegarde', 'Erreur : ' + esc(e2.message || e2)); }
+      return;
+    }
+  }
+  // Version navigateur (tests sur ordi)
+  const blob = new Blob([json], { type: 'application/json' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  store.set('gym.lastExport', { at: Date.now(), where: 'Téléchargements/' + name });
+  toast('💾 Fichier téléchargé : ' + name, 3500); render();
+}
+async function shareFile(json, name) {
+  const FS = getPlugin('Filesystem'), SH = getPlugin('Share');
+  if (!FS || !SH) throw new Error('Partage indisponible');
+  await FS.writeFile({ path: name, data: json, directory: 'CACHE', encoding: 'utf8' });
+  const { uri } = await FS.getUri({ path: name, directory: 'CACHE' });
+  await SH.share({ title: 'Sauvegarde Muscu', files: [uri], dialogTitle: 'Envoyer la sauvegarde' });
+}
+function validBackup(o) { return o && o.app === 'muscu' && o.profiles && Array.isArray(o.profiles.list) && o.profiles.list.length && o.data && typeof o.data === 'object'; }
+function applyBackup(o) {
+  for (const k of Object.keys(localStorage)) if (k.startsWith('gym.data.')) store.del(k);
+  for (const p of o.profiles.list) store.set('gym.data.' + p.id, o.data[p.id] || newData());
+  profiles = o.profiles; if (!profiles.list.find(p => p.id === profiles.current)) profiles.current = profiles.list[0].id;
+  saveProfiles(); D = loadData(profiles.current);
+}
+async function importFile(file) {
+  let o;
+  try { o = JSON.parse(await file.text()); } catch (e) { return alertSheet('❌ Fichier illisible', 'Ce fichier n\'est pas une sauvegarde valide.'); }
+  if (!validBackup(o)) return alertSheet('❌ Pas une sauvegarde Muscu', 'Choisis un fichier « muscu-sauvegarde-….json ».');
+  const nSess = Object.values(o.data).reduce((t, d) => t + ((d && d.history) || []).length, 0);
+  const ok = await ask({ title: 'Restaurer cette sauvegarde ?', text: `Du ${new Date(o.exportedAt).toLocaleString('fr-FR')} · ${o.profiles.list.length} profil(s) · ${nSess} séance(s).<br><br>Tes données actuelles seront remplacées (une copie est gardée, tu pourras annuler).`, ok: 'Restaurer' });
+  if (!ok) return;
+  store.set('gym.beforeImport', buildBackup());
+  applyBackup(o);
+  const check = buildBackup();
+  const okCount = Object.values(check.data).reduce((t, d) => t + ((d && d.history) || []).length, 0) === nSess;
+  render();
+  alertSheet(okCount ? '✅ Restauration réussie' : '⚠️ Restauration incomplète', okCount ? `${o.profiles.list.length} profil(s) et ${nSess} séance(s) restaurés et vérifiés.` : 'Le nombre de séances ne correspond pas. Utilise « Annuler la dernière restauration ».');
+}
+
+/* ---------- Séance en cours ---------- */
+function buildSteps(items) {
+  const steps = []; let bi = 0;
+  toBlocks(items).forEach(b => {
+    const rounds = Math.max(...b.map(i => Math.max(1, +i.sets || 1)));
+    for (let r = 1; r <= rounds; r++) b.forEach((it, k) => {
+      if (r <= Math.max(1, +it.sets || 1)) steps.push({ exo: it.exo, reps: it.reps, kg: it.kg, rest: +it.rest || 0, round: r, sets: Math.max(1, +it.sets || 1), rounds, block: bi, bsize: b.length, letter: 'AB CDEF'.replace(' ', '')[k] || '' });
+    });
+    bi++;
+  });
+  return steps;
+}
+async function startProg(id) {
+  const p = D.programs.find(x => x.id === id); if (!p || !p.items.length) return toast('Programme vide');
+  if (D.active && !(await ask({ title: 'Séance déjà en cours', text: `« ${esc(D.active.name)} » n'est pas terminée. L'abandonner et démarrer celle-ci ?`, ok: 'Abandonner et démarrer', danger: 1 }))) return;
+  D.active = { progId: p.id, name: p.name, type: p.type, startedAt: Date.now(), steps: buildSteps(p.items), pos: 0, phase: 'work', restEnd: 0, restTotal: 0, logs: [], nBlocks: toBlocks(p.items).length };
+  saveD(); beep(660, .05, .01); view = 'workout'; render();
+}
+function prefillKg(st) {
+  const A = D.active;
+  for (let i = A.logs.length - 1; i >= 0; i--) if (A.logs[i].exo === st.exo && A.logs[i].kg !== '') return A.logs[i].kg;
+  const lp = lastPerf(st.exo, A.startedAt);
+  if (lp) { const l = lp.logs.find(x => x.round === st.round) || lp.logs[lp.logs.length - 1]; if (l.kg !== '' && l.kg != null) return l.kg; }
+  return st.kg ?? '';
+}
+function prefillDist(st) { const lp = lastPerf(st.exo, D.active.startedAt); const l = lp && lp.logs.find(x => num(x.dist)); return l ? l.dist : ''; }
+function vWorkout() {
+  const A = D.active; if (!A) { view = null; return vHome(); }
+  const st = A.steps[A.pos], e = exoById(st.exo), pct = Math.round(A.pos / A.steps.length * 100);
+  const blockLbl = st.bsize > 1 ? `<span class="tag ss">Superset ${st.block + 1}/${A.nBlocks} · ${st.letter}</span><span class="tag">Tour ${st.round}/${st.rounds}</span>` : `<span class="tag">Exo ${st.block + 1}/${A.nBlocks}</span><span class="tag">Série ${st.round}/${st.sets}</span>`;
+  let h = `<div class="vhead"><button class="iconbtn" data-a="wkMenu">☰</button><h2>${esc(A.name)}</h2><b id="wkClock" style="font-variant-numeric:tabular-nums">0:00</b></div><div class="wk"><div class="prog" style="margin-top:12px"><i style="width:${pct}%"></i></div>`;
+  if (A.phase === 'rest') {
+    h += `<div style="text-align:center"><div class="mut small">REPOS</div>
+      <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="#232731" stroke-width="8" fill="none"/><circle id="ringC" cx="50" cy="50" r="45" stroke="#ff7a1a" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="0"/></svg>
+      <div class="c"><div class="huge" id="restT">0:00</div></div></div>
+      <div class="row" style="justify-content:center"><button class="btn" data-a="restAdd" data-s="-15">−15 s</button><button class="btn" data-a="restAdd" data-s="15">+15 s</button><button class="btn pri" data-a="restSkip">Passer ⏭</button></div></div>
+      <div class="sec">Ensuite</div><button class="exrow" data-a="fiche" data-id="${e.id}"><div class="th" id="wkAnim" data-an="${e.an || ''}"></div><div class="sp"><div class="nm">${esc(e.n)}</div><div class="small mut">${st.bsize > 1 ? 'Superset ' + (st.block + 1) + ' · ' + st.letter + ' · ' : ''}série ${st.round}/${st.sets} · ${esc(st.reps)}${num(prefillKg(st)) ? ' · ' + num(prefillKg(st)) + ' kg' : ''}</div></div><span class="mut">ℹ️</span></button>`;
+  } else {
+    const secs = parseSecs(st.reps), lp = lastPerf(st.exo, A.startedAt);
+    const next = A.steps[A.pos + 1];
+    h += `<div>${blockLbl}</div>
+      <div class="row" style="margin:10px 0 4px;align-items:flex-start"><div class="big sp">${esc(e.n)}</div><button class="iconbtn" data-a="fiche" data-id="${e.id}">ℹ️</button></div>
+      <div class="animbox" id="wkAnim" data-an="${e.an || ''}" style="max-height:200px"></div>
+      <div class="card" style="background:var(--card2);text-align:center;margin-bottom:6px"><span class="mut small">Objectif</span><div style="font-size:22px;font-weight:700">${esc(st.reps)}${num(st.kg) ? ' × ' + num(st.kg) + ' kg' : ''}</div>${lp ? `<div class="small mut">Dernière fois : ${esc(perfStr(lp.logs))}</div>` : ''}</div>
+      ${secs ? `<button class="btn block" id="chronoBtn" data-a="chrono" data-s="${secs}" style="margin:8px 0">▶ Lancer le chrono ${fmtTime(secs)}</button>` : ''}
+      ${e.cat === 'Cardio' ? `<div class="inp2"><div><label class="lbl">Durée (min)</label><input id="inDur" type="number" inputmode="decimal" step="0.5" value="${secs ? +(secs / 60).toFixed(1) : ''}"></div><div><label class="lbl">Distance (km)</label><input id="inDist" type="number" inputmode="decimal" step="0.1" value="${esc(prefillDist(st))}" placeholder="optionnel"></div></div>`
+      : `<div class="inp2"><div><label class="lbl">Reps faites</label><input id="inReps" inputmode="text" value="${esc(secs ? st.reps : (String(st.reps).match(/\d+/) || [''])[0])}"></div><div><label class="lbl">Poids (kg)</label><input id="inKg" type="number" inputmode="decimal" step="0.5" value="${esc(prefillKg(st))}" placeholder="—"></div></div>`}
+      <button class="btn ok big block" data-a="setDone">✓ Série faite</button>
+      <div class="small mut" style="text-align:center;margin-top:10px">${next ? (st.rest ? `Puis ${st.rest} s de repos` : '<b style="color:#b9a8ff">Enchaîne direct</b>') + ' → ' + esc(exoById(next.exo).n) : '🏁 Dernière série !'}</div>
+      <button class="btn ghost block small" data-a="setSkip" style="margin-top:14px">Passer cette série</button>`;
+  }
+  return h + '</div>';
+}
+function setDone(skip) {
+  const A = D.active, st = A.steps[A.pos];
+  ac = ac || (() => { try { return new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } })();
+  if (!skip) {
+    if ($('#inDur')) A.logs.push({ exo: st.exo, round: st.round, dur: ($('#inDur').value || '').trim(), dist: ($('#inDist').value || '').trim(), at: Date.now() });
+    else A.logs.push({ exo: st.exo, round: st.round, reps: ($('#inReps')?.value || '').trim(), kg: ($('#inKg')?.value || '').trim(), at: Date.now() });
+  }
+  chrono.stop();
+  A.pos++;
+  if (A.pos >= A.steps.length) return finishWorkout();
+  if (st.rest > 0) { A.phase = 'rest'; A.restTotal = st.rest; A.restEnd = Date.now() + st.rest * 1000; A._beeped = 99; }
+  else { A.phase = 'work'; vib(60); toast('➡️ Enchaîne : ' + exoById(A.steps[A.pos].exo).n); }
+  saveD(); render(); window.scrollTo(0, 0);
+}
+function finishWorkout(early) {
+  const A = D.active;
+  if (A.logs.length) {
+    const s = { id: uid(), date: A.startedAt, end: Date.now(), progId: A.progId, progName: A.name, type: A.type, logs: A.logs };
+    D.history.push(s); summary = s;
+  } else summary = null;
+  D.active = null; saveD();
+  beep(523, .15); setTimeout(() => beep(659, .15), 160); setTimeout(() => beep(784, .3), 320); vib([100, 80, 100, 80, 300]);
+  view = summary ? 'summary' : null; render();
+}
+function vSummary() {
+  const s = summary, exos = new Set(s.logs.map(l => l.exo)).size;
+  return `<div class="wk" style="padding-top:40px;text-align:center"><div style="font-size:64px">🏆</div><div class="big">Séance terminée !</div><p class="mut">${esc(s.progName)}</p>
+    <div class="card stat" style="margin-top:20px"><div><b>${fmtDur((s.end - s.date) / 1000)}</b><span class="small mut">durée</span></div><div><b>${s.logs.length}</b><span class="small mut">séries</span></div><div><b>${Math.round(vol(s))}</b><span class="small mut">kg soulevés</span></div></div>
+    <p class="small mut">${exos} exercices · enregistré dans l'historique</p>
+    <button class="btn pri big block" data-a="sumOk" style="margin-top:20px">OK</button></div>`;
+}
+const chrono = {
+  t: null, end: 0,
+  start(s) { this.stop(); this.end = Date.now() + s * 1000; beep(880, .08); this.t = setInterval(() => this.upd(), 200); this.upd(); },
+  upd() { const b = $('#chronoBtn'); const left = (this.end - Date.now()) / 1000; if (!b) return this.stop(); if (left <= 0) { b.textContent = '✅ Temps écoulé !'; beep(988, .4); vib([200, 100, 200]); this.stop(); return; } b.textContent = '⏱ ' + fmtTime(Math.ceil(left)) + '  (toucher pour arrêter)'; b.dataset.a = 'chronoStop'; },
+  stop() { clearInterval(this.t); this.t = null; }
+};
+function tick() {
+  const A = D.active; if (!A || view !== 'workout') return;
+  const c = $('#wkClock'); if (c) c.textContent = fmtTime((Date.now() - A.startedAt) / 1000);
+  if (A.phase === 'rest') {
+    const left = (A.restEnd - Date.now()) / 1000;
+    const t = $('#restT'); if (t) t.textContent = fmtTime(Math.ceil(left));
+    const r = $('#ringC'); if (r) r.setAttribute('stroke-dashoffset', (282.7 * (1 - Math.max(0, left) / A.restTotal)).toFixed(1));
+    const sec = Math.ceil(left);
+    if (sec <= 3 && sec > 0 && A._beeped !== sec) { A._beeped = sec; beep(660, .12); vib(40); }
+    if (left <= 0) { A.phase = 'work'; saveD(); beep(990, .45); vib([300, 100, 300]); render(); }
+  }
+}
+setInterval(tick, 250);
+let wl = null;
+async function wakeLock(on) {
+  try {
+    if (on && !wl && navigator.wakeLock) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => wl = null); }
+    if (!on && wl) { await wl.release(); wl = null; }
+  } catch (e) { wl = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (view === 'workout') { wl = null; wakeLock(true); tick(); } } });
+
+/* ================= FENÊTRES ================= */
+function openSheet(html) { $('#sheet').innerHTML = html; $('#modal').classList.remove('hidden'); $('#sheet').scrollTop = 0; }
+function closeSheet() {
+  if ($('#modal').classList.contains('hidden')) return false;
+  $('#modal').classList.add('hidden'); $('#sheet').innerHTML = ''; stopAnim();
+  if (ask._res) { ask._res(null); ask._res = null; }
+  if (view === 'workout') { const el = $('#wkAnim'); if (el) playAnim(el, el.dataset.an); }
+  return true;
+}
+function alertSheet(title, text) { openSheet(`<div class="grab"></div><h2>${title}</h2><p>${text}</p><button class="btn pri block" data-a="closeSheet">OK</button>`); }
+function ask({ title, text = '', ok = 'OK', input = null, danger = 0, placeholder = '' }) {
+  return new Promise(res => {
+    if (ask._res) ask._res(null);
+    openSheet(`<div class="grab"></div><h2>${title}</h2>${text ? `<p class="mut">${text}</p>` : ''}${input !== null ? `<input id="askIn" value="${esc(input)}" placeholder="${esc(placeholder)}" style="margin:8px 0 14px">` : ''}
+      <div class="row"><button class="btn sp" data-a="askNo">Annuler</button><button class="btn sp ${danger ? 'bad' : 'pri'}" data-a="askYes">${ok}</button></div>`);
+    ask._res = res;
+    const i = $('#askIn'); if (i) setTimeout(() => { i.focus(); i.select(); }, 50);
+  });
+}
+function menu(title, opts) {
+  return new Promise(res => {
+    openSheet(`<div class="grab"></div><h2>${title}</h2><div style="display:grid;gap:8px;margin-top:10px">${opts.map((o, i) => `<button class="btn ${o.cls || ''}" data-a="menuPick" data-i="${i}">${o.label}</button>`).join('')}<button class="btn ghost" data-a="closeSheet">Annuler</button></div>`);
+    ask._res = v => res(v == null ? null : opts[v]?.v);
+  });
+}
+function pickExo() {
+  return new Promise(res => {
+    const draw = () => {
+      const q = ($('#pkQ')?.value || '').toLowerCase(), c = pickExo.cat || 'Tous';
+      const list = allExos().filter(e => (c === 'Tous' || (c === 'Mes exos' ? e.custom : e.cat === c)) && (!q || (e.n + ' ' + e.mus).toLowerCase().includes(q)));
+      $('#pkList').innerHTML = exoListHTML(list, 'pkChoose');
+      document.querySelectorAll('#pkChips .chip').forEach(b => b.classList.toggle('on', b.dataset.c === c));
+      document.querySelectorAll('#pkList [data-thumb]').forEach(el => el.innerHTML = figSVG(el.dataset.thumb, 1));
+    };
+    openSheet(`<div class="grab"></div><h2>Choisir un exercice</h2><input id="pkQ" placeholder="🔍 Rechercher"><div class="chips" id="pkChips">${['Tous', ...CATS, 'Mes exos'].map(x => `<button class="chip" data-a="pkCat" data-c="${x}">${x}</button>`).join('')}</div><div id="pkList"></div>`);
+    pickExo.draw = draw; draw();
+    $('#pkQ').addEventListener('input', draw);
+    ask._res = res;
+  });
+}
+
+/* ================= ACTIONS ================= */
+const actions = {
+  tab: b => go(b.dataset.t),
+  closeSheet: () => closeSheet(),
+  askYes: () => { const v = $('#askIn') ? $('#askIn').value : true; const r = ask._res; ask._res = null; closeSheet(); r && r(v); },
+  askNo: () => closeSheet(),
+  menuPick: b => { const r = ask._res; ask._res = null; closeSheet(); r && r(+b.dataset.i); },
+  pkCat: b => { pickExo.cat = b.dataset.c; pickExo.draw(); },
+  pkChoose: b => { const r = ask._res; ask._res = null; closeSheet(); r && r(b.dataset.id); },
+  fiche: b => openFiche(b.dataset.id),
+  exoCat: b => { exoFilter.cat = b.dataset.c; render(); },
+  // programmes
+  start: b => startProg(b.dataset.id),
+  resume: () => { view = 'workout'; render(); },
+  edit: b => { const p = D.programs.find(x => x.id === b.dataset.id); editing = JSON.parse(JSON.stringify(p)); view = 'editor'; render(); window.scrollTo(0, 0); },
+  newProg: () => { editing = { id: uid(), name: '', type: 'Superset', note: '', items: [], _new: 1 }; view = 'editor'; render(); window.scrollTo(0, 0); },
+  progMenu: async b => {
+    const p = D.programs.find(x => x.id === b.dataset.id);
+    const v = await menu(esc(p.name), [{ label: '📄 Dupliquer', v: 'dup' }, { label: '🗑 Supprimer', v: 'del', cls: 'bad' }]);
+    if (v === 'dup') { const c = JSON.parse(JSON.stringify(p)); c.id = uid(); c.name += ' (copie)'; D.programs.push(c); saveD(); render(); toast('Programme dupliqué'); }
+    if (v === 'del' && await ask({ title: 'Supprimer ce programme ?', text: esc(p.name) + '<br>L\'historique des séances est conservé.', ok: 'Supprimer', danger: 1 })) { D.programs = D.programs.filter(x => x !== p); saveD(); render(); toast('Programme supprimé'); }
+  },
+  // éditeur
+  edCancel: async () => { if (await ask({ title: 'Quitter sans enregistrer ?', ok: 'Quitter', danger: 1 })) { view = null; editing = null; render(); } },
+  edSave: () => {
+    const p = editing; p.name = p.name.trim();
+    if (!p.name) return toast('Donne un nom au programme');
+    if (!p.items.length) return toast('Ajoute au moins un exercice');
+    p.items.forEach(i => { i.sets = Math.max(1, parseInt(i.sets) || 1); i.rest = Math.max(0, parseInt(i.rest) || 0); });
+    p.items[p.items.length - 1].ss = false;
+    const isNew = p._new; delete p._new;
+    const idx = D.programs.findIndex(x => x.id === p.id);
+    if (idx >= 0) D.programs[idx] = p; else D.programs.push(p);
+    saveD(); view = null; editing = null; tab = 'home'; render(); toast(isNew ? '✅ Programme créé' : '✅ Programme enregistré');
+  },
+  edAdd: async () => { const id = await pickExo(); if (!id) return; const prev = editing.items[editing.items.length - 1]; editing.items.push({ exo: id, sets: prev ? prev.sets : 3, reps: '10', kg: '', rest: 60, ss: false }); render(); setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 30); },
+  edPick: async b => { const id = await pickExo(); if (id) { editing.items[+b.dataset.i].exo = id; render(); } },
+  edUp: b => { const i = +b.dataset.i; if (i > 0) { const a = editing.items; [a[i - 1], a[i]] = [a[i], a[i - 1]]; render(); } },
+  edDown: b => { const i = +b.dataset.i, a = editing.items; if (i < a.length - 1) { [a[i + 1], a[i]] = [a[i], a[i + 1]]; render(); } },
+  edDel: b => { editing.items.splice(+b.dataset.i, 1); render(); },
+  // séance
+  setDone: () => setDone(false),
+  setSkip: () => setDone(true),
+  restSkip: () => { const A = D.active; A.phase = 'work'; saveD(); render(); },
+  restAdd: b => { const A = D.active; A.restEnd += (+b.dataset.s) * 1000; A.restTotal = Math.max(A.restTotal + (+b.dataset.s), 1); saveD(); tick(); },
+  chrono: b => chrono.start(+b.dataset.s),
+  chronoStop: b => { chrono.stop(); b.dataset.a = 'chrono'; b.textContent = '▶ Relancer le chrono ' + fmtTime(+b.dataset.s); },
+  wkMenu: async () => {
+    const v = await menu('Séance en cours', [{ label: '🏠 Retour à l\'accueil (la séance continue)', v: 'home' }, { label: '🏁 Terminer et enregistrer', v: 'end', cls: 'pri' }, { label: '✕ Abandonner sans enregistrer', v: 'quit', cls: 'bad' }]);
+    if (v === 'home') { view = null; tab = 'home'; render(); }
+    if (v === 'end') finishWorkout(true);
+    if (v === 'quit' && await ask({ title: 'Abandonner la séance ?', text: 'Les séries faites ne seront pas enregistrées.', ok: 'Abandonner', danger: 1 })) { D.active = null; saveD(); view = null; render(); }
+  },
+  sumOk: () => { view = null; summary = null; tab = 'histo'; render(); },
+  // exos perso
+  newExo: async () => {
+    openSheet(`<div class="grab"></div><h2>Nouvel exercice</h2>
+      <label class="lbl">Nom</label><input id="nxN" placeholder="Ex : Hip abduction machine">
+      <label class="lbl" style="margin-top:8px">Catégorie</label><select id="nxC">${CATS.map(c => `<option>${c}</option>`).join('')}</select>
+      <label class="lbl" style="margin-top:8px">Muscles travaillés</label><input id="nxM" placeholder="Ex : Fessiers">
+      <label class="lbl" style="margin-top:8px">Explication du mouvement</label><textarea id="nxD" rows="5" placeholder="Comment faire, les erreurs à éviter…"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn sp" data-a="closeSheet">Annuler</button><button class="btn pri sp" data-a="saveExo">Créer</button></div>`);
+  },
+  saveExo: () => {
+    const n = $('#nxN').value.trim(); if (!n) return toast('Donne un nom');
+    D.customExos.push({ id: 'c_' + uid(), n, cat: $('#nxC').value, mus: $('#nxM').value.trim(), desc: $('#nxD').value.trim(), eq: '', an: '', custom: 1, st: [], er: [] });
+    saveD(); closeSheet(); render(); toast('✅ Exercice créé');
+  },
+  delExo: async b => {
+    const used = D.programs.some(p => p.items.some(i => i.exo === b.dataset.id));
+    if (await ask({ title: 'Supprimer cet exercice ?', text: used ? '⚠️ Il est utilisé dans un programme.' : '', ok: 'Supprimer', danger: 1 })) { D.customExos = D.customExos.filter(e => e.id !== b.dataset.id); saveD(); render(); }
+  },
+  // progrès
+  bodyM: b => { progSel.body = b.dataset.k; render(); },
+  cardioM: b => { progSel.cardio = b.dataset.k; render(); },
+  addMeasure: () => {
+    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    openSheet(`<div class="grab"></div><h2>Nouvelle mesure</h2><p class="small mut">Remplis seulement ce que tu veux. Astuce : mesure-toi le matin à jeun, toujours dans les mêmes conditions.</p>
+      <label class="lbl">Date</label><input type="date" id="msD" value="${today}" style="margin-bottom:8px">
+      ${METRICS.map(x => `<label class="lbl">${x.i} ${x.n} (${x.u})</label><input type="number" inputmode="decimal" step="0.1" id="ms_${x.k}" placeholder="${bodyLast(x.k) ?? ''}" style="margin-bottom:8px">`).join('')}
+      <div class="row" style="margin-top:6px"><button class="btn sp" data-a="closeSheet">Annuler</button><button class="btn pri sp" data-a="saveMeasure">Enregistrer</button></div>`);
+  },
+  saveMeasure: () => {
+    const e = { id: uid(), date: new Date($('#msD').value + 'T12:00').getTime() || Date.now() }; let any = false;
+    METRICS.forEach(x => { const v = num($('#ms_' + x.k).value); if (v) { e[x.k] = v; any = true; } });
+    if (!any) return toast('Entre au moins une valeur');
+    D.body.entries.push(e); D.body.entries.sort((a, b) => a.date - b.date); saveD(); closeSheet(); render(); toast('✅ Mesure enregistrée');
+  },
+  setGoal: async b => {
+    const m = METRICS.find(x => x.k === b.dataset.k);
+    const v = await ask({ title: `🎯 Objectif ${m.n.toLowerCase()} (${m.u})`, input: D.body.goals[m.k] || '', placeholder: 'Ex : 75', ok: 'OK', text: 'Laisse vide pour retirer l\'objectif.' });
+    if (v === null) return; D.body.goals[m.k] = num(v) || null; saveD(); render();
+  },
+  listMeasures: () => openSheet(`<div class="grab"></div><h2>Mes mesures</h2>${D.body.entries.slice().reverse().map(e => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="sp small"><b>${fmtDate(e.date)}</b><br><span class="mut">${METRICS.filter(x => e[x.k]).map(x => x.n + ' ' + e[x.k] + ' ' + x.u).join(' · ')}</span></div><button class="iconbtn" data-a="delMeasure" data-id="${e.id}">🗑</button></div>`).join('')}<button class="btn block" data-a="closeSheet" style="margin-top:12px">Fermer</button>`),
+  delMeasure: b => { D.body.entries = D.body.entries.filter(e => e.id !== b.dataset.id); saveD(); render(); actions.listMeasures(); },
+  // historique
+  histDetail: b => openHist(b.dataset.id),
+  delHist: async b => { if (await ask({ title: 'Supprimer cette séance ?', ok: 'Supprimer', danger: 1 })) { D.history = D.history.filter(h => h.id !== b.dataset.id); saveD(); render(); } },
+  // profils
+  switchProf: b => { saveD(); profiles.current = b.dataset.id; saveProfiles(); D = loadData(profiles.current); render(); toast('Profil : ' + curProfile().name); },
+  newProf: async () => { const n = await ask({ title: 'Nouveau profil', input: '', placeholder: 'Prénom', ok: 'Créer' }); if (!n || !n.trim()) return; saveD(); const id = uid(); profiles.list.push({ id, name: n.trim() }); profiles.current = id; saveProfiles(); store.set('gym.data.' + id, newData()); D = loadData(id); render(); toast('✅ Profil créé avec le programme Superset Full Body'); },
+  renProf: async b => { const p = profiles.list.find(x => x.id === b.dataset.id); const n = await ask({ title: 'Renommer', input: p.name, ok: 'OK' }); if (n && n.trim()) { p.name = n.trim(); saveProfiles(); render(); } },
+  delProf: async b => {
+    const p = profiles.list.find(x => x.id === b.dataset.id);
+    if (!(await ask({ title: `Supprimer le profil « ${esc(p.name)} » ?`, text: 'Tous ses programmes et son historique seront effacés. Fais une sauvegarde avant si besoin.', ok: 'Supprimer', danger: 1 }))) return;
+    profiles.list = profiles.list.filter(x => x !== p); store.del('gym.data.' + p.id);
+    if (profiles.current === p.id) profiles.current = profiles.list[0].id;
+    saveProfiles(); D = loadData(profiles.current); render();
+  },
+  export: () => exportData(),
+  shareBackup: async b => { try { await shareFile(JSON.stringify(buildBackup()), b.dataset.n); } catch (e) { toast('Partage impossible : ' + (e.message || e)); } },
+  import: () => { const f = $('#fileIn'); f.value = ''; f.click(); },
+  undoImport: async () => {
+    const bi = store.get('gym.beforeImport', null); if (!bi || !validBackup(bi)) return;
+    if (!(await ask({ title: 'Annuler la restauration ?', text: 'Tu reviens aux données d\'avant la dernière restauration.', ok: 'Revenir en arrière' }))) return;
+    applyBackup(bi); store.del('gym.beforeImport'); render(); toast('↩️ Données d\'avant restaurées');
+  }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b) { if (e.target.id === 'modal') closeSheet(); return; }
+  const f = actions[b.dataset.a]; if (f) { e.preventDefault(); f(b, e); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'exoQ') { exoFilter.q = t.value; const c = exoFilter.cat, q = t.value.toLowerCase(); $('#exoList').innerHTML = exoListHTML(allExos().filter(x => (c === 'Tous' || (c === 'Mes exos' ? x.custom : x.cat === c)) && (!q || (x.n + ' ' + x.mus).toLowerCase().includes(q))), 'fiche'); document.querySelectorAll('#exoList [data-thumb]').forEach(el => el.innerHTML = figSVG(el.dataset.thumb, 1)); return; }
+  if (view === 'editor') {
+    if (t.dataset.ef) { editing[t.dataset.ef] = t.value; return; }
+    if (t.dataset.f && t.dataset.f !== 'ss') { editing.items[+t.dataset.i][t.dataset.f] = t.value; updEstimate(); }
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (view === 'editor' && t.dataset.f === 'ss') {
+    const it = editing.items[+t.dataset.i]; it.ss = t.checked;
+    if (t.checked && (+it.rest || 0) > 0) { it.rest = 0; toast('Repos du 1er exo mis à 0 (superset)'); }
+    render();
+  }
+  if (view === 'editor' && t.dataset.ef === 'type') editing.type = t.value;
+  if (t.id === 'progEx') { progSel.exo = t.value; render(); }
+});
+$('#fileIn').addEventListener('change', e => { const f = e.target.files[0]; if (f) importFile(f); });
+
+/* Bouton retour Android */
+(function () {
+  const App = getPlugin('App'); if (!App) return;
+  App.addListener('backButton', () => {
+    if (closeSheet()) return;
+    if (view === 'editor') return actions.edCancel();
+    if (view === 'workout' || view === 'summary') { view = null; tab = 'home'; return render(); }
+    if (tab !== 'home') return go('home');
+    App.minimizeApp();
+  });
+})();
+
+if (D.active) view = 'workout';
+render();
+</script>
+</body>
+</html>
